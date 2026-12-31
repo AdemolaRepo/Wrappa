@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { EventEmitter } from 'node:events';
+import synthesizeHandler, {
+  type ServerlessRequest,
+  type ServerlessResponse,
+} from '../../api/synthesize';
+import feedbackHandler from '../../api/feedback';
+
+function createMockReqRes(method: string, body?: unknown) {
+  const req = Object.assign(new EventEmitter(), {
+    method,
+    body,
+    headers: { 'content-type': 'application/json' },
+  }) as unknown as ServerlessRequest;
+
+  let statusCode = 200;
+  let jsonPayload: unknown = null;
+  const headers: Record<string, string> = {};
+
+  const res = {
+    setHeader(key: string, val: string) {
+      headers[key.toLowerCase()] = val;
+    },
+    status(code: number) {
+      statusCode = code;
+      return res;
+    },
+    json(payload: unknown) {
+      jsonPayload = payload;
+    },
+    end(raw?: string) {
+      if (raw) {
+        try {
+          jsonPayload = JSON.parse(raw);
+        } catch {
+          jsonPayload = raw;
+        }
+      }
+    },
+  } as unknown as ServerlessResponse;
+
+  return {
+    req,
+    res,
+    getResult: () => ({ statusCode, jsonPayload, headers }),
+  };
+}
+
+test('Vercel /api/synthesize handler enforces POST, validates payloads, and keeps GEMINI_API_KEY server-side', async () => {
+  const getMock = createMockReqRes('GET');
+  await synthesizeHandler(getMock.req, getMock.res);
+  assert.equal(getMock.getResult().statusCode, 405);
+  assert.equal(getMock.getResult().headers['allow'], 'POST');
+
+  const badBodyMock = createMockReqRes('POST', { scope: 'invalid_scope', threads: [] });
+  await synthesizeHandler(badBodyMock.req, badBodyMock.res);
+  assert.equal(badBodyMock.getResult().statusCode, 400);
+});
+
+test('Vercel /api/feedback handler enforces POST, validates ratings, and succeeds cleanly under VERCEL=1', async () => {
+  const getMock = createMockReqRes('GET');
+  await feedbackHandler(getMock.req, getMock.res);
+  assert.equal(getMock.getResult().statusCode, 405);
+
+  const badRating = createMockReqRes('POST', { rating: 9, comment: 'bad', scope: 'STUDIO' });
+  await feedbackHandler(badRating.req, badRating.res);
+  assert.equal(badRating.getResult().statusCode, 400);
+
+  const prevVercel = process.env.VERCEL;
+  process.env.VERCEL = '1';
+  try {
+    const valid = createMockReqRes('POST', {
+      rating: 5,
+      comment: 'Crisp story deck export!',
+      scope: 'PROJECT WRAP',
+      timestamp: new Date().toISOString(),
+    });
+    await feedbackHandler(valid.req, valid.res);
+    assert.equal(valid.getResult().statusCode, 201);
+    assert.deepEqual(valid.getResult().jsonPayload, { ok: true });
+  } finally {
+    if (prevVercel === undefined) {
+      delete process.env.VERCEL;
+    } else {
+      process.env.VERCEL = prevVercel;
+    }
+  }
+});
+
+test('vercel.json rewrites non-API SPA routes to /index.html and GEMINI_API_KEY is strictly server-side', () => {
+  const vercelCfg = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8'),
+  );
+  assert.equal(vercelCfg.outputDirectory, 'dist');
+  assert.ok(
+    Array.isArray(vercelCfg.rewrites) &&
+      vercelCfg.rewrites.some(
+        (r: { source?: string; destination?: string }) =>
+          r.source === '/((?!api/).*)' && r.destination === '/index.html',
+      ),
+  );
+
+  // Scan src/ to guarantee GEMINI_API_KEY and VITE_GEMINI_API_KEY never appear in client code
+  const srcRoot = path.resolve(process.cwd(), 'src');
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      if (full.endsWith('.test.ts')) return [];
+      return [full];
+    });
+
+  for (const file of walk(srcRoot)) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(
+      /GEMINI_API_KEY|VITE_GEMINI/.test(content),
+      false,
+      `Client file ${file} must never reference GEMINI_API_KEY`,
+    );
+  }
+});

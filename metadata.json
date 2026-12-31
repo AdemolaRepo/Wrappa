@@ -1,0 +1,6 @@
+{
+  "name": "QuietWrapped",
+  "description": "A minimalist editorial year-in-review and project-recap studio that transforms private AI conversations into sharp, monochrome Wrapped-style carousels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
