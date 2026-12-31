@@ -47,7 +47,19 @@ EDITORIAL RULES:
    - Celebrates real proof of work behind the scenes without humblebragging.
    - Strictly ZERO hashtags and ZERO emojis.
 7. Preserve the exact numeric metrics provided in the input payload.
-8. Personal Voice & Role Grounding: When the user provides optional mini-interview notes (their exact role, proudest moment, or collaborators/mentors/links), anchor the archetype, breakthrough slide, and standout_post authentically in their stated role and proudest milestone, and credit named collaborators or mentors naturally where appropriate.`;
+8. Personal Voice & Role Grounding: When the user provides optional mini-interview notes (their exact role, proudest moment, or collaborators/mentors/links), anchor the archetype, breakthrough slide, and standout_post authentically in their stated role and proudest milestone, and credit named collaborators or mentors naturally where appropriate.
+9. Output Language Discipline: Always write every human-readable field (profile.archetype_title, profile.archetype_tagline, profile.scope_label, every slide eyebrow, headline, body, footer_note, and standout_post) strictly in the requested OUTPUT LANGUAGE using crisp, idiomatic, publication-grade phrasing — never robotic literal translations. Keep JSON keys, slide types, polarities, and numeric metrics exact.`;
+
+const LANGUAGE_DIRECTIVES: Record<'en' | 'fr' | 'es', string> = {
+  en: 'English — sharp, understated modern editorial English.',
+  fr: 'French (Français) — sharp, minimal, idiomatic editorial French (no anglicisms unless standard in tech/design, no stiff literal translations).',
+  es: 'Spanish (Español) — sharp, minimal, natural editorial Spanish (punchy, clean phrasing, never robotic literal translations).',
+};
+
+export function buildSystemInstruction(language: 'en' | 'fr' | 'es' = 'en'): string {
+  const directive = LANGUAGE_DIRECTIVES[language] ?? LANGUAGE_DIRECTIVES.en;
+  return `${SYSTEM_INSTRUCTION}\n\nMANDATORY OUTPUT LANGUAGE: ${directive} Generate ALL wrap slide titles, eyebrows, narratives, takeaways, archetype profile fields, and the standout_post exclusively in ${directive}`;
+}
 
 function sendJson(res: ServerlessResponse, statusCode: number, payload: unknown): void {
   if (typeof res.status === 'function') {
@@ -160,7 +172,16 @@ function buildUserPrompt(payload: SynthesisRequestPayload): string {
       ? `USER MINI-INTERVIEW CONTEXT (reflect authentically in slides & standout_post):\n${interviewLines.join('\n')}`
       : 'USER MINI-INTERVIEW CONTEXT: None provided.';
 
+  const targetLang = payload.language ?? 'en';
+  const langLabel =
+    targetLang === 'fr'
+      ? 'French (Français)'
+      : targetLang === 'es'
+        ? 'Spanish (Español)'
+        : 'English';
+
   return [
+    `OUTPUT LANGUAGE: ${langLabel} (${targetLang.toUpperCase()})`,
     `WRAP SCOPE: ${scopeText}`,
     `PREFERRED OUTPUT FORMAT: ${formatLabel}`,
     `ARTIFACT CATEGORIES UPLOADED: ${categoriesLabel}`,
@@ -207,7 +228,7 @@ export async function callGeminiSynthesis(payload: SynthesisRequestPayload) {
       const interaction = await ai.interactions.create({
         model: 'gemini-helium',
         input: buildUserPrompt(payload),
-        system_instruction: SYSTEM_INSTRUCTION,
+        system_instruction: buildSystemInstruction(payload.language ?? 'en'),
         store: false,
         response_format: {
           type: 'text',

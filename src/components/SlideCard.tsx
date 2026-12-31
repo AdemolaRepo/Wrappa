@@ -1,4 +1,5 @@
 import type { QuietWrappedSlide } from '../types/quietwrapped';
+import { WrappaLogo } from './WrappaLogo';
 
 interface SlideCardProps {
   slide: QuietWrappedSlide;
@@ -65,9 +66,9 @@ export function SlideCard({
         isStage ? (hasImage ? 'p-6 sm:p-8' : 'p-7 sm:p-10') : 'p-5'
       } ${
         !isStage && selected
-          ? 'outline-2 outline-offset-4 outline-[#0A0A0A]'
+          ? 'outline-2 outline-offset-4 outline-[#0A0A0A] dark:outline-[#D4FF00]'
           : !isStage
-            ? 'hover:border-[#0A0A0A]'
+            ? 'hover:border-[#0A0A0A] dark:hover:border-[#D4FF00]'
             : ''
       }`}
     >
@@ -198,13 +199,12 @@ export function SlideCard({
         >
           {slide.footer_note || 'WRAPPA ARCHIVE'}
         </span>
-        <span
-          className={`font-mono-label shrink-0 ${
-            isStage ? 'text-[10px]' : 'text-[9px]'
-          } ${mutedColor}`}
-        >
-          WRAPPA
-        </span>
+        <WrappaLogo
+          surface={isDark ? 'dark' : isAccent ? 'accent' : 'light'}
+          size="xs"
+          subtle
+          className={isStage ? '' : 'scale-90 origin-right'}
+        />
       </div>
     </div>
   );
@@ -216,7 +216,7 @@ export function SlideCard({
         onClick={onClick}
         aria-label={`Select slide ${slide.index_label}: ${slide.headline}`}
         aria-pressed={selected}
-        className="block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A0A0A]"
+        className="block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
       >
         {content}
       </button>

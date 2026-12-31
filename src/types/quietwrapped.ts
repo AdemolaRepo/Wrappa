@@ -8,6 +8,8 @@ export type ArtifactSourceId = ChatSourceId | 'docs' | 'media';
 
 export type RecapScope = 'project' | 'full_year' | 'research';
 
+export type AppLanguage = 'en' | 'fr' | 'es';
+
 export type OutputFormat =
   | 'slides'
   | 'social_cards'
@@ -99,6 +101,7 @@ export interface ComputedMetrics {
 
 export interface SynthesisRequestPayload {
   scope: RecapScope;
+  language?: AppLanguage;
   outputFormat?: OutputFormat;
   projectQuery?: string;
   contextUrl?: string;

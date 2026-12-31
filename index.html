@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <title>WRAPPA — Universal Journey-to-Wrap Studio</title>
     <meta
       name="description"
@@ -21,8 +23,25 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem('wrappa_theme');
+          var isDark =
+            stored === 'dark' ||
+            (stored !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F7F7F5] text-[#0A0A0A] antialiased selection:bg-[#D4FF00] selection:text-[#0A0A0A]">
+  <body class="bg-[#F7F7F5] text-[#0A0A0A] antialiased transition-colors duration-150 selection:bg-[#D4FF00] selection:text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-[#F7F7F5]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

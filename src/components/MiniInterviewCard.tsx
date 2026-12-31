@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mic, MicOff, Sparkles } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
+import { LANGUAGE_META } from '../lib/i18n';
 import type { InterviewContext } from '../types/quietwrapped';
 
 type InterviewField = keyof InterviewContext;
@@ -50,34 +52,13 @@ interface QuestionSpec {
   multiline?: boolean;
 }
 
-const QUESTIONS: QuestionSpec[] = [
-  {
-    field: 'role',
-    index: 'Q1',
-    question: 'What was your exact role in this project?',
-    placeholder: 'e.g., Lead PM, Solo Builder, Researcher, Designer',
-  },
-  {
-    field: 'proudestMoment',
-    index: 'Q2',
-    question: 'What are you most proud of shipping or learning?',
-    placeholder: 'e.g., Shipped v1 solo in 6 weeks, cut p99 latency by 60%, defended Ch. 3',
-    multiline: true,
-  },
-  {
-    field: 'highlights',
-    index: 'Q3',
-    question: 'Any collaborators, mentors, or links to highlight?',
-    placeholder: 'e.g., Built with @maya, advised by Dr. Patel, or key launch links',
-  },
-];
-
 interface MiniInterviewCardProps {
   value: InterviewContext;
   onChange: (next: InterviewContext) => void;
 }
 
 export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
+  const { language, t } = useLanguage();
   const [speechSupported, setSpeechSupported] = useState(false);
   const [listeningField, setListeningField] = useState<InterviewField | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
@@ -86,6 +67,28 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
   const valueRef = useRef<InterviewContext>(value);
   valueRef.current = value;
   const baseTextRef = useRef<string>('');
+
+  const questions: QuestionSpec[] = [
+    {
+      field: 'role',
+      index: 'Q1',
+      question: t.interview.q1,
+      placeholder: t.interview.q1Placeholder,
+    },
+    {
+      field: 'proudestMoment',
+      index: 'Q2',
+      question: t.interview.q2,
+      placeholder: t.interview.q2Placeholder,
+      multiline: true,
+    },
+    {
+      field: 'highlights',
+      index: 'Q3',
+      question: t.interview.q3,
+      placeholder: t.interview.q3Placeholder,
+    },
+  ];
 
   useEffect(() => {
     setSpeechSupported(Boolean(getSpeechRecognitionCtor()));
@@ -144,7 +147,7 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
 
     try {
       const recognition = new Ctor();
-      recognition.lang = 'en-US';
+      recognition.lang = LANGUAGE_META[language].speechLocale;
       recognition.continuous = false;
       recognition.interimResults = true;
 
@@ -193,40 +196,40 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       aria-labelledby="mini-interview-heading"
-      className="mt-6 border border-[#0A0A0A] bg-[#F7F7F5] p-5 shadow-[4px_4px_0px_#0A0A0A] sm:p-6"
+      className="mt-6 border border-[#0A0A0A] bg-[#F7F7F5] p-5 shadow-[4px_4px_0px_#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:shadow-[4px_4px_0px_#D4FF00] sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0A0A0A]/15 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0A0A0A]/15 pb-3.5 dark:border-[#262626]">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#D4FF00] px-2 py-0.5 font-mono-label text-[9.5px] font-medium text-[#0A0A0A]">
+          <span className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#D4FF00] px-2 py-0.5 font-mono-label text-[9.5px] font-medium text-[#0A0A0A] dark:border-[#D4FF00]">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span>TELL US YOUR ROLE</span>
+            <span>{t.interview.badge}</span>
           </span>
           <h3
             id="mini-interview-heading"
-            className="font-mono-label text-[11px] font-medium text-[#0A0A0A]"
+            className="font-mono-label text-[11px] font-medium text-[#0A0A0A] dark:text-[#F7F7F5]"
           >
-            3-QUESTION CHECK-IN
+            {t.interview.heading}
           </h3>
         </div>
 
         <span
           className={`font-mono-label px-2 py-0.5 text-[9.5px] font-medium ${
             answeredCount > 0
-              ? 'border border-[#0A0A0A] bg-[#0A0A0A] text-[#D4FF00]'
-              : 'text-[#525252]'
+              ? 'border border-[#0A0A0A] bg-[#0A0A0A] text-[#D4FF00] dark:border-[#D4FF00] dark:bg-[#141414]'
+              : 'text-[#525252] dark:text-[#A3A3A3]'
           }`}
         >
-          {answeredCount > 0 ? `${answeredCount} / 3 ADDED` : 'OPTIONAL · TYPE OR SPEAK'}
+          {answeredCount > 0 ? `${answeredCount} / 3 ${t.interview.addedSuffix}` : t.interview.optionalHint}
         </span>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-[#525252]">
-        Add quick personal context so your slides and standout post sound unmistakably like you
-        {speechSupported ? ' — type or tap the mic to dictate.' : '.'}
+      <p className="mt-3 text-xs leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+        {t.interview.intro}
+        {speechSupported ? t.interview.introVoiceSuffix : '.'}
       </p>
 
       <div className="mt-4 space-y-4">
-        {QUESTIONS.map(({ field, index, question, placeholder, multiline }) => {
+        {questions.map(({ field, index, question, placeholder, multiline }) => {
           const isListening = listeningField === field;
           const inputId = `mini-interview-${field}`;
 
@@ -235,9 +238,9 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor={inputId}
-                  className="text-xs font-semibold text-[#0A0A0A]"
+                  className="text-xs font-semibold text-[#0A0A0A] dark:text-[#F7F7F5]"
                 >
-                  <span className="font-mono-label mr-1.5 text-[10px] text-[#525252]">
+                  <span className="font-mono-label mr-1.5 text-[10px] text-[#525252] dark:text-[#A3A3A3]">
                     {index}.
                   </span>
                   {question}
@@ -247,9 +250,9 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
                   <span
                     role="status"
                     aria-live="polite"
-                    className="font-mono-label border border-[#0A0A0A] bg-[#D4FF00] px-1.5 py-0.5 text-[9px] font-medium text-[#0A0A0A]"
+                    className="font-mono-label border border-[#0A0A0A] bg-[#D4FF00] px-1.5 py-0.5 text-[9px] font-medium text-[#0A0A0A] dark:border-[#D4FF00]"
                   >
-                    LISTENING...
+                    {t.interview.listening}
                   </span>
                 )}
               </div>
@@ -263,9 +266,13 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
                     value={value[field]}
                     onChange={(e) => updateField(field, e.target.value)}
                     placeholder={placeholder}
-                    className={`w-full resize-none border bg-[#FFFFFF] py-2.5 pl-3.5 text-sm leading-relaxed text-[#0A0A0A] placeholder:text-[#737373] focus:border-[#0A0A0A] focus:outline-none ${
+                    className={`w-full resize-none border bg-[#FFFFFF] py-2.5 pl-3.5 text-sm leading-relaxed text-[#0A0A0A] placeholder:text-[#737373] focus:border-[#0A0A0A] focus:outline-none dark:bg-[#141414] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00] ${
                       speechSupported ? 'pr-12' : 'pr-3.5'
-                    } ${isListening ? 'border-[#0A0A0A] ring-2 ring-[#D4FF00]' : 'border-[#E5E5E5] hover:border-[#0A0A0A]'}`}
+                    } ${
+                      isListening
+                        ? 'border-[#0A0A0A] ring-2 ring-[#D4FF00] dark:border-[#D4FF00]'
+                        : 'border-[#E5E5E5] hover:border-[#0A0A0A] dark:border-[#262626] dark:hover:border-[#D4FF00]'
+                    }`}
                   />
                 ) : (
                   <input
@@ -275,9 +282,13 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
                     value={value[field]}
                     onChange={(e) => updateField(field, e.target.value)}
                     placeholder={placeholder}
-                    className={`w-full border bg-[#FFFFFF] py-2.5 pl-3.5 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:border-[#0A0A0A] focus:outline-none ${
+                    className={`w-full border bg-[#FFFFFF] py-2.5 pl-3.5 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:border-[#0A0A0A] focus:outline-none dark:bg-[#141414] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00] ${
                       speechSupported ? 'pr-12' : 'pr-3.5'
-                    } ${isListening ? 'border-[#0A0A0A] ring-2 ring-[#D4FF00]' : 'border-[#E5E5E5] hover:border-[#0A0A0A]'}`}
+                    } ${
+                      isListening
+                        ? 'border-[#0A0A0A] ring-2 ring-[#D4FF00] dark:border-[#D4FF00]'
+                        : 'border-[#E5E5E5] hover:border-[#0A0A0A] dark:border-[#262626] dark:hover:border-[#D4FF00]'
+                    }`}
                   />
                 )}
 
@@ -294,10 +305,10 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
                     title={isListening ? 'Stop dictation' : 'Speak your answer'}
                     className={`absolute right-2 ${
                       multiline ? 'top-2' : 'top-1/2 -translate-y-1/2'
-                    } flex h-8 w-8 items-center justify-center border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] ${
+                    } flex h-8 w-8 items-center justify-center border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
                       isListening
-                        ? 'border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A]'
-                        : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#D4FF00]'
+                        ? 'border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A] dark:border-[#D4FF00]'
+                        : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A]'
                     }`}
                   >
                     {isListening ? (
@@ -316,7 +327,7 @@ export function MiniInterviewCard({ value, onChange }: MiniInterviewCardProps) {
       {voiceError && (
         <p
           role="alert"
-          className="mt-3 border border-[#0A0A0A] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A]"
+          className="mt-3 border border-[#0A0A0A] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] dark:border-[#D4FF00] dark:bg-[#141414] dark:text-[#F7F7F5]"
         >
           {voiceError}
         </p>

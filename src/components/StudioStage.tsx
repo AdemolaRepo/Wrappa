@@ -30,6 +30,7 @@ import type {
 } from '../types/quietwrapped';
 import { downloadCarouselPdf, downloadSlidePng } from '../lib/slideExporter';
 import { formatImageCaption, readRasterFileAsDataUrl } from '../lib/slideMedia';
+import { useLanguage } from '../contexts/LanguageContext';
 import { FeedbackModal } from './FeedbackModal';
 import { SlideCard } from './SlideCard';
 
@@ -113,6 +114,7 @@ export function StudioStage({
   cloudSaveError,
   onSaveToCloud,
 }: StudioStageProps) {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [activeTab, setActiveTab] = useState<'post' | 'edit'>('post');
@@ -401,10 +403,10 @@ export function StudioStage({
   return (
     <main className="mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-6 lg:px-10 lg:py-14">
       {/* Studio Archetype Header + Format-Clear Export Bar */}
-      <section className="flex flex-col gap-6 border-b border-[#E5E5E5] pb-8">
+      <section className="flex flex-col gap-6 border-b border-[#E5E5E5] pb-8 dark:border-[#262626]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-label text-[11px] text-[#525252]">
-            <span className="border border-[#0A0A0A] bg-[#D4FF00] px-2 py-0.5 font-medium text-[#0A0A0A] whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+            <span className="border border-[#0A0A0A] bg-[#D4FF00] px-2 py-0.5 font-medium text-[#0A0A0A] dark:border-[#D4FF00] whitespace-nowrap">
               {recap.profile.scope_label}
             </span>
             <span aria-hidden="true">·</span>
@@ -412,14 +414,14 @@ export function StudioStage({
             {isDemo && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="whitespace-nowrap">SAMPLE EDITION</span>
+                <span className="whitespace-nowrap">{t.studio.sampleEdition}</span>
               </>
             )}
           </div>
-          <h1 className="headline-tight mt-3 text-4xl font-bold text-[#0A0A0A] sm:text-5xl">
+          <h1 className="headline-tight mt-3 text-4xl font-bold text-[#0A0A0A] dark:text-[#F7F7F5] sm:text-5xl">
             {recap.profile.archetype_title}
           </h1>
-          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[#525252]">
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
             {recap.profile.archetype_tagline}
           </p>
         </div>
@@ -428,46 +430,46 @@ export function StudioStage({
           <button
             type="button"
             onClick={onNewRecap}
-            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1C1C1C] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>NEW WRAP</span>
+            <span>{t.studio.newWrap}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleDownloadCurrent()}
             disabled={exportingOne}
-            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#D4FF00] disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{exportingOne ? 'SAVING...' : 'DOWNLOAD PNG'}</span>
+            <span>{exportingOne ? t.studio.saving : t.studio.downloadPng}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleDownloadPdf()}
             disabled={exportingPdf}
-            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#C6F000] disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#C6F000] dark:border-[#D4FF00] disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{exportingPdf ? 'BUILDING PDF...' : 'EXPORT PDF DECK'}</span>
+            <span>{exportingPdf ? t.studio.buildingPdf : t.studio.exportPdf}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void copyTextToClipboard(recap.standout_post, 'post')}
-            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#0A0A0A] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#FFFFFF] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#0A0A0A] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#FFFFFF] dark:border-[#262626] dark:bg-[#1C1C1C] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
             {copiedPost ? (
               <>
                 <Check className="h-3.5 w-3.5 text-[#D4FF00]" aria-hidden="true" />
-                <span>POST COPIED</span>
+                <span>{t.studio.postCopied}</span>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>COPY STANDOUT POST</span>
+                <span>{t.studio.copyPost}</span>
               </>
             )}
           </button>
@@ -476,28 +478,28 @@ export function StudioStage({
             type="button"
             onClick={onSaveToCloud}
             disabled={savingToCloud}
-            className={`btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] px-3.5 py-2.5 font-mono-label text-[11px] font-medium transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] ${
+            className={`btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] px-3.5 py-2.5 font-mono-label text-[11px] font-medium transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
               cloudJustSaved
-                ? 'bg-[#D4FF00] text-[#0A0A0A]'
-                : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#D4FF00]'
+                ? 'bg-[#D4FF00] text-[#0A0A0A] dark:border-[#D4FF00]'
+                : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A]'
             }`}
           >
             {cloudJustSaved ? (
               <>
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>SAVED TO CLOUD</span>
+                <span>{t.studio.savedToCloud}</span>
               </>
             ) : (
               <>
                 <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {savingToCloud
-                    ? 'SAVING...'
+                    ? t.studio.saving
                     : isCloudSaved
-                      ? 'UPDATE CLOUD SAVE'
+                      ? t.studio.updateCloudSave
                       : isSignedIn
-                        ? 'SAVE TO CLOUD'
-                        : 'SIGN IN & SAVE'}
+                        ? t.studio.saveToCloud
+                        : t.studio.signInAndSave}
                 </span>
               </>
             )}
@@ -506,17 +508,17 @@ export function StudioStage({
           <button
             type="button"
             onClick={handleOpenFeedbackManual}
-            className="inline-flex items-center gap-1.5 border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2.5 font-mono-label text-[11px] font-medium text-[#525252] transition-colors hover:border-[#0A0A0A] hover:bg-[#D4FF00] hover:text-[#0A0A0A] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+            className="inline-flex items-center gap-1.5 border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2.5 font-mono-label text-[11px] font-medium text-[#525252] transition-colors hover:border-[#0A0A0A] hover:bg-[#D4FF00] hover:text-[#0A0A0A] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>GIVE FEEDBACK</span>
+            <span>{t.studio.giveFeedback}</span>
           </button>
         </div>
 
         {cloudSaveError && (
           <div
             role="alert"
-            className="border border-[#0A0A0A] bg-[#FFFFFF] px-4 py-2.5 text-xs font-medium text-[#0A0A0A]"
+            className="border border-[#0A0A0A] bg-[#FFFFFF] px-4 py-2.5 text-xs font-medium text-[#0A0A0A] dark:border-[#D4FF00] dark:bg-[#141414] dark:text-[#F7F7F5]"
           >
             {cloudSaveError}
           </div>
@@ -526,29 +528,37 @@ export function StudioStage({
       {/* 4-Column Archive Metrics Strip */}
       <section
         aria-label="Wrap metrics"
-        className="grid grid-cols-2 border-x border-b border-[#E5E5E5] bg-[#FFFFFF] lg:grid-cols-4"
+        className="grid grid-cols-2 border-x border-b border-[#E5E5E5] bg-[#FFFFFF] dark:border-[#262626] dark:bg-[#141414] lg:grid-cols-4"
       >
-        <div className="border-r border-b border-[#E5E5E5] p-6 lg:border-b-0">
-          <p className="font-mono-label text-[10px] text-[#525252]">TOTAL ARTIFACTS</p>
-          <p className="font-display mt-2 text-3xl font-bold tracking-[-0.04em] text-[#0A0A0A] tabular-nums sm:text-4xl">
+        <div className="border-r border-b border-[#E5E5E5] p-6 dark:border-[#262626] lg:border-b-0">
+          <p className="font-mono-label text-[10px] text-[#525252] dark:text-[#A3A3A3]">
+            {t.studio.totalArtifacts}
+          </p>
+          <p className="font-display mt-2 text-3xl font-bold tracking-[-0.04em] text-[#0A0A0A] dark:text-[#F7F7F5] tabular-nums sm:text-4xl">
             {recap.metrics.total_threads.toLocaleString()}
           </p>
         </div>
-        <div className="border-b border-[#E5E5E5] p-6 lg:border-r lg:border-b-0">
-          <p className="font-mono-label text-[10px] text-[#525252]">ACTIVE MONTHS</p>
-          <p className="font-display mt-2 text-3xl font-bold tracking-[-0.04em] text-[#0A0A0A] tabular-nums sm:text-4xl">
+        <div className="border-b border-[#E5E5E5] p-6 dark:border-[#262626] lg:border-r lg:border-b-0">
+          <p className="font-mono-label text-[10px] text-[#525252] dark:text-[#A3A3A3]">
+            {t.studio.activeMonths}
+          </p>
+          <p className="font-display mt-2 text-3xl font-bold tracking-[-0.04em] text-[#0A0A0A] dark:text-[#F7F7F5] tabular-nums sm:text-4xl">
             {recap.metrics.active_months}
           </p>
         </div>
-        <div className="border-r border-[#E5E5E5] p-6">
-          <p className="font-mono-label text-[10px] text-[#525252]">EST. DEEP WORK HRS</p>
-          <p className="font-display mt-2 text-3xl font-bold tracking-[-0.04em] text-[#0A0A0A] tabular-nums sm:text-4xl">
+        <div className="border-r border-[#E5E5E5] p-6 dark:border-[#262626]">
+          <p className="font-mono-label text-[10px] text-[#525252] dark:text-[#A3A3A3]">
+            {t.studio.estDeepWorkHrs}
+          </p>
+          <p className="font-display mt-2 text-3xl font-bold tracking-[-0.04em] text-[#0A0A0A] dark:text-[#F7F7F5] tabular-nums sm:text-4xl">
             {recap.metrics.est_deep_work_hours.toLocaleString()}
           </p>
         </div>
         <div className="p-6">
-          <p className="font-mono-label text-[10px] text-[#525252]">PEAK MONTH</p>
-          <p className="font-display mt-2 text-2xl font-bold tracking-[-0.03em] text-[#0A0A0A] sm:text-3xl">
+          <p className="font-mono-label text-[10px] text-[#525252] dark:text-[#A3A3A3]">
+            {t.studio.peakMonth}
+          </p>
+          <p className="font-display mt-2 text-2xl font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-[#D4FF00] sm:text-3xl">
             {recap.metrics.peak_month}
           </p>
         </div>
@@ -560,10 +570,12 @@ export function StudioStage({
           <div
             role="tablist"
             aria-label="Wrap format view"
-            className="grid w-full grid-cols-2 border border-[#0A0A0A] bg-[#FFFFFF] sm:flex sm:w-auto"
+            className="grid w-full grid-cols-2 border border-[#0A0A0A] bg-[#FFFFFF] dark:border-[#262626] dark:bg-[#141414] sm:flex sm:w-auto"
           >
-            {STUDIO_FORMATS.map(({ id, label, badge, Icon }, idx) => {
+            {STUDIO_FORMATS.map(({ id, Icon }, idx) => {
               const active = outputFormat === id;
+              const fmtCopy = t.intake.formats[id];
+              const badge = id === 'video_storyboard' && 'badge' in fmtCopy ? fmtCopy.badge : undefined;
               return (
                 <button
                   key={id}
@@ -571,22 +583,22 @@ export function StudioStage({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onOutputFormatChange(id)}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-3 font-mono-label text-[10.5px] font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0A0A0A] ${
-                    idx > 0 ? 'sm:border-l sm:border-[#0A0A0A]' : ''
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-3 font-mono-label text-[10.5px] font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
+                    idx > 0 ? 'sm:border-l sm:border-[#0A0A0A] dark:sm:border-[#262626]' : ''
                   } ${
                     active
-                      ? 'bg-[#0A0A0A] text-[#D4FF00]'
-                      : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F7F7F5]'
+                      ? 'bg-[#0A0A0A] text-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]'
+                      : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F7F7F5] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:bg-[#1C1C1C]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
+                  <span>{fmtCopy.label}</span>
                   {badge && (
                     <span
                       className={`hidden px-1.5 py-0.5 text-[8.5px] sm:inline-block ${
                         active
-                          ? 'bg-[#D4FF00] text-[#0A0A0A]'
-                          : 'border border-[#0A0A0A]/30 bg-[#F7F7F5] text-[#0A0A0A]'
+                          ? 'bg-[#D4FF00] text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-[#D4FF00]'
+                          : 'border border-[#0A0A0A]/30 bg-[#F7F7F5] text-[#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#A3A3A3]'
                       }`}
                     >
                       {badge}
@@ -601,10 +613,10 @@ export function StudioStage({
             type="button"
             onClick={() => void handleDownloadAll()}
             disabled={exportingAll}
-            className="font-mono-label inline-flex items-center gap-1.5 text-[11px] text-[#525252] underline-offset-4 hover:text-[#0A0A0A] hover:underline disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="font-mono-label inline-flex items-center gap-1.5 text-[11px] text-[#525252] underline-offset-4 hover:text-[#0A0A0A] hover:underline dark:text-[#A3A3A3] dark:hover:text-[#D4FF00] disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{exportingAll ? 'EXPORTING ALL PNGS...' : 'BATCH DOWNLOAD ALL PNGS'}</span>
+            <span>{exportingAll ? t.studio.exportingAllPngs : t.studio.batchDownloadPngs}</span>
           </button>
         </div>
       </section>
@@ -615,7 +627,7 @@ export function StudioStage({
           {/* Left: Story Deck Stage */}
           <div className="lg:col-span-6">
             <div className="mx-auto max-w-[460px]">
-              <div className="relative overflow-hidden shadow-[6px_6px_0px_#0A0A0A]">
+              <div className="relative overflow-hidden shadow-[6px_6px_0px_#0A0A0A] dark:shadow-[6px_6px_0px_#262626]">
                 <AnimatePresence mode="wait" initial={false}>
                   {currentSlide && (
                     <motion.div
@@ -636,15 +648,15 @@ export function StudioStage({
               </div>
 
               {/* Deck Pagination & Arrows */}
-              <div className="mt-5 flex items-center justify-between gap-2 border border-[#0A0A0A] bg-[#FFFFFF] p-2">
+              <div className="mt-5 flex items-center justify-between gap-2 border border-[#0A0A0A] bg-[#FFFFFF] p-2 dark:border-[#262626] dark:bg-[#141414]">
                 <button
                   type="button"
                   onClick={() => stepSlide(-1)}
                   aria-label="Previous card"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 font-mono-label text-[11px] text-[#0A0A0A] transition-colors hover:bg-[#F7F7F5] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#0A0A0A]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 font-mono-label text-[11px] text-[#0A0A0A] transition-colors hover:bg-[#F7F7F5] dark:text-[#F7F7F5] dark:hover:bg-[#1C1C1C] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>PREV</span>
+                  <span>{t.studio.prev}</span>
                 </button>
 
                 <div className="flex items-center gap-1" role="tablist" aria-label="Story deck selector">
@@ -658,10 +670,10 @@ export function StudioStage({
                         aria-selected={active}
                         aria-label={`Go to card ${idx + 1}: ${s.headline}`}
                         onClick={() => goToSlide(idx)}
-                        className={`h-8 w-8 font-mono-label text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0A0A0A] ${
+                        className={`h-8 w-8 font-mono-label text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
                           active
-                            ? 'border border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A]'
-                            : 'bg-transparent text-[#525252] hover:bg-[#F7F7F5] hover:text-[#0A0A0A]'
+                            ? 'border border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A] dark:border-[#D4FF00]'
+                            : 'bg-transparent text-[#525252] hover:bg-[#F7F7F5] hover:text-[#0A0A0A] dark:text-[#A3A3A3] dark:hover:bg-[#1C1C1C] dark:hover:text-[#F7F7F5]'
                         }`}
                       >
                         {String(idx + 1).padStart(2, '0')}
@@ -674,9 +686,9 @@ export function StudioStage({
                   type="button"
                   onClick={() => stepSlide(1)}
                   aria-label="Next card"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 font-mono-label text-[11px] text-[#0A0A0A] transition-colors hover:bg-[#F7F7F5] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#0A0A0A]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 font-mono-label text-[11px] text-[#0A0A0A] transition-colors hover:bg-[#F7F7F5] dark:text-[#F7F7F5] dark:hover:bg-[#1C1C1C] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                 >
-                  <span>NEXT</span>
+                  <span>{t.studio.next}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
@@ -687,10 +699,10 @@ export function StudioStage({
                   type="button"
                   onClick={() => void handleDownloadCurrent()}
                   disabled={exportingOne}
-                  className="btn-tactile inline-flex items-center justify-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-4 py-2.5 font-mono-label text-[11px] text-[#0A0A0A] hover:bg-[#D4FF00] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-4 py-2.5 font-mono-label text-[11px] text-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{exportingOne ? 'SAVING...' : 'DOWNLOAD PNG'}</span>
+                  <span>{exportingOne ? t.studio.saving : t.studio.downloadPng}</span>
                 </button>
 
                 <button
@@ -708,17 +720,17 @@ export function StudioStage({
                       .join('\n');
                     void copyTextToClipboard(formatted, 'slide');
                   }}
-                  className="btn-tactile inline-flex items-center justify-center gap-2 border border-[#E5E5E5] bg-[#FFFFFF] px-4 py-2.5 font-mono-label text-[11px] text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#F7F7F5] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 border border-[#E5E5E5] bg-[#FFFFFF] px-4 py-2.5 font-mono-label text-[11px] text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#F7F7F5] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1C1C1C] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                 >
                   {copiedSlide ? (
                     <>
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>CARD COPIED</span>
+                      <span>{t.studio.cardCopied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>COPY CARD TEXT</span>
+                      <span>{t.studio.copyCardText}</span>
                     </>
                   )}
                 </button>
@@ -727,8 +739,8 @@ export function StudioStage({
           </div>
 
           {/* Right: Standout Post & Card Editor Tabs */}
-          <div className="border border-[#0A0A0A] bg-[#FFFFFF] lg:col-span-6">
-            <div className="grid grid-cols-2 border-b border-[#0A0A0A]" role="tablist">
+          <div className="border border-[#0A0A0A] bg-[#FFFFFF] dark:border-[#262626] dark:bg-[#141414] lg:col-span-6">
+            <div className="grid grid-cols-2 border-b border-[#0A0A0A] dark:border-[#262626]" role="tablist">
               <button
                 type="button"
                 role="tab"
@@ -736,30 +748,30 @@ export function StudioStage({
                 onClick={() => setActiveTab('post')}
                 className={`px-5 py-4 font-mono-label text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'post'
-                    ? 'bg-[#0A0A0A] text-[#D4FF00]'
-                    : 'bg-[#FFFFFF] text-[#525252] hover:bg-[#F7F7F5] hover:text-[#0A0A0A]'
+                    ? 'bg-[#0A0A0A] text-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]'
+                    : 'bg-[#FFFFFF] text-[#525252] hover:bg-[#F7F7F5] hover:text-[#0A0A0A] dark:bg-[#141414] dark:text-[#A3A3A3] dark:hover:bg-[#1C1C1C] dark:hover:text-[#F7F7F5]'
                 }`}
               >
-                STANDOUT POST
+                {t.studio.standoutPostTab}
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'edit'}
                 onClick={() => setActiveTab('edit')}
-                className={`border-l border-[#0A0A0A] px-5 py-4 font-mono-label text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`border-l border-[#0A0A0A] dark:border-[#262626] px-5 py-4 font-mono-label text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'edit'
-                    ? 'bg-[#0A0A0A] text-[#D4FF00]'
-                    : 'bg-[#FFFFFF] text-[#525252] hover:bg-[#F7F7F5] hover:text-[#0A0A0A]'
+                    ? 'bg-[#0A0A0A] text-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]'
+                    : 'bg-[#FFFFFF] text-[#525252] hover:bg-[#F7F7F5] hover:text-[#0A0A0A] dark:bg-[#141414] dark:text-[#A3A3A3] dark:hover:bg-[#1C1C1C] dark:hover:text-[#F7F7F5]'
                 }`}
               >
-                EDIT CARD {String(safeIndex + 1).padStart(2, '0')}
+                {t.studio.editCardPrefix} {String(safeIndex + 1).padStart(2, '0')}
               </button>
             </div>
 
             {/* Subtle Slide Image / Resource Slot Toggle Strip */}
             {currentSlide && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] bg-[#F7F7F5] px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] bg-[#F7F7F5] px-5 py-3 dark:border-[#262626] dark:bg-[#0A0A0A]">
                 <input
                   ref={studioImageInputRef}
                   type="file"
@@ -769,12 +781,12 @@ export function StudioStage({
                   onChange={(e) => void handleStudioImageUpload(e.target.files)}
                 />
                 <div className="flex min-w-0 items-center gap-2">
-                  <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A]" aria-hidden="true" />
-                  <span className="font-mono-label truncate text-[10px] text-[#525252]">
-                    CARD {String(safeIndex + 1).padStart(2, '0')} VISUAL SLOT:
+                  <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A] dark:text-[#D4FF00]" aria-hidden="true" />
+                  <span className="font-mono-label truncate text-[10px] text-[#525252] dark:text-[#A3A3A3]">
+                    #{String(safeIndex + 1).padStart(2, '0')} {t.studio.visualSlotPrefix}
                   </span>
-                  <span className="font-mono-label text-[10px] font-medium text-[#0A0A0A]">
-                    {currentSlide.image_url ? 'EMBEDDED' : 'TEXT ONLY'}
+                  <span className="font-mono-label text-[10px] font-medium text-[#0A0A0A] dark:text-[#F7F7F5]">
+                    {currentSlide.image_url ? t.studio.visualEmbedded : t.studio.visualTextOnly}
                   </span>
                 </div>
 
@@ -784,28 +796,28 @@ export function StudioStage({
                       <button
                         type="button"
                         onClick={handleSwapOrAddSlideImage}
-                        className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#FFFFFF] px-2.5 py-1 font-mono-label text-[10px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#D4FF00] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#FFFFFF] px-2.5 py-1 font-mono-label text-[10px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] cursor-pointer whitespace-nowrap"
                       >
                         <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                        <span>SWAP IMAGE</span>
+                        <span>{t.studio.swapImage}</span>
                       </button>
                       <button
                         type="button"
                         onClick={handleHideSlideImage}
-                        className="inline-flex items-center gap-1 border border-[#E5E5E5] bg-[#FFFFFF] px-2.5 py-1 font-mono-label text-[10px] font-medium text-[#525252] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 border border-[#E5E5E5] bg-[#FFFFFF] px-2.5 py-1 font-mono-label text-[10px] font-medium text-[#525252] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3] dark:hover:border-[#F7F7F5] dark:hover:text-[#F7F7F5] cursor-pointer whitespace-nowrap"
                       >
                         <EyeOff className="h-3 w-3" aria-hidden="true" />
-                        <span>HIDE IMAGE</span>
+                        <span>{t.studio.hideImage}</span>
                       </button>
                     </>
                   ) : (
                     <button
                       type="button"
                       onClick={handleSwapOrAddSlideImage}
-                      className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#D4FF00] px-2.5 py-1 font-mono-label text-[10px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#C6F000] cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#D4FF00] px-2.5 py-1 font-mono-label text-[10px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#C6F000] dark:border-[#D4FF00] cursor-pointer whitespace-nowrap"
                     >
                       <ImageIcon className="h-3 w-3" aria-hidden="true" />
-                      <span>ADD IMAGE</span>
+                      <span>{t.studio.addImage}</span>
                     </button>
                   )}
                 </div>
@@ -815,7 +827,7 @@ export function StudioStage({
             {imageError && (
               <div
                 role="alert"
-                className="border-b border-[#0A0A0A] bg-[#FFFFFF] px-5 py-2.5 text-xs font-medium text-[#0A0A0A]"
+                className="border-b border-[#0A0A0A] bg-[#FFFFFF] px-5 py-2.5 text-xs font-medium text-[#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#D4FF00]"
               >
                 {imageError}
               </div>
@@ -826,12 +838,12 @@ export function StudioStage({
                 <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <label
                     htmlFor="standout-post-editor"
-                    className="font-mono-label text-[11px] text-[#525252]"
+                    className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                   >
-                    PROOF-OF-WORK POST
+                    {t.studio.proofOfWorkPost}
                   </label>
-                  <span className="font-mono-label text-[11px] text-[#525252] whitespace-nowrap shrink-0">
-                    {postWordCount} WORDS · {recap.standout_post.length} CHARS
+                  <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3] whitespace-nowrap shrink-0">
+                    {postWordCount} {t.studio.words} · {recap.standout_post.length} {t.studio.chars}
                   </span>
                 </div>
 
@@ -840,28 +852,28 @@ export function StudioStage({
                   rows={13}
                   value={recap.standout_post}
                   onChange={(e) => onUpdateStandoutPost(e.target.value)}
-                  className="w-full resize-y border border-[#E5E5E5] bg-[#F7F7F5] p-5 text-[15px] leading-relaxed text-[#0A0A0A] focus:border-[#0A0A0A] focus:bg-[#FFFFFF] focus:outline-none"
+                  className="w-full resize-y border border-[#E5E5E5] bg-[#F7F7F5] p-5 text-[15px] leading-relaxed text-[#0A0A0A] focus:border-[#0A0A0A] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:focus:border-[#D4FF00]"
                 />
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-                  <p className="font-mono text-[11px] text-[#525252]">
-                    Editable directly above. Zero hashtags, crisp tone.
+                  <p className="font-mono text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+                    {t.studio.editableNote}
                   </p>
 
                   <button
                     type="button"
                     onClick={() => void copyTextToClipboard(recap.standout_post, 'post')}
-                    className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-5 py-3 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#C6F000] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                    className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-5 py-3 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#C6F000] dark:border-[#D4FF00] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                   >
                     {copiedPost ? (
                       <>
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>COPIED POST</span>
+                        <span>{t.studio.copiedPost}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>COPY STANDOUT POST</span>
+                        <span>{t.studio.copyPost}</span>
                       </>
                     )}
                   </button>
@@ -871,30 +883,30 @@ export function StudioStage({
               currentSlide && (
                 <div className="space-y-5 p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono-label text-[11px] text-[#525252]">
+                    <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
                       CARD {currentSlide.index_label} // {currentSlide.type.toUpperCase()}
                     </span>
                     <button
                       type="button"
                       onClick={() => onResetSlide(safeIndex)}
-                      className="inline-flex items-center gap-1.5 font-mono-label text-[11px] text-[#525252] hover:text-[#0A0A0A] cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 font-mono-label text-[11px] text-[#525252] hover:text-[#0A0A0A] dark:text-[#A3A3A3] dark:hover:text-[#D4FF00] cursor-pointer whitespace-nowrap"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>RESET CARD</span>
+                      <span>{t.studio.resetCard}</span>
                     </button>
                   </div>
 
                   {/* 3-Way Polarity Switcher */}
                   <div>
-                    <span className="font-mono-label mb-2 block text-[11px] text-[#525252]">
-                      CARD POLARITY
+                    <span className="font-mono-label mb-2 block text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+                      {t.studio.cardPolarity}
                     </span>
-                    <div className="grid grid-cols-3 border border-[#0A0A0A]">
+                    <div className="grid grid-cols-3 border border-[#0A0A0A] dark:border-[#262626]">
                       {(
                         [
-                          { id: 'dark', label: 'DARK' },
-                          { id: 'light', label: 'LIGHT' },
-                          { id: 'accent', label: 'ACID LIME' },
+                          { id: 'dark', label: t.studio.polarityDark },
+                          { id: 'light', label: t.studio.polarityLight },
+                          { id: 'accent', label: t.studio.polarityAccent },
                         ] as { id: SlidePolarity; label: string }[]
                       ).map((pol, idx) => {
                         const active = currentSlide.polarity === pol.id;
@@ -902,8 +914,8 @@ export function StudioStage({
                           pol.id === 'accent'
                             ? 'bg-[#D4FF00] text-[#0A0A0A]'
                             : pol.id === 'dark'
-                              ? 'bg-[#0A0A0A] text-[#FFFFFF]'
-                              : 'bg-[#0A0A0A] text-[#D4FF00]';
+                              ? 'bg-[#0A0A0A] text-[#FFFFFF] dark:bg-[#F7F7F5] dark:text-[#0A0A0A]'
+                              : 'bg-[#0A0A0A] text-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]';
                         return (
                           <button
                             key={pol.id}
@@ -911,11 +923,11 @@ export function StudioStage({
                             aria-pressed={active}
                             onClick={() => updateField('polarity', pol.id)}
                             className={`px-3 py-2.5 font-mono-label text-[10.5px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                              idx > 0 ? 'border-l border-[#0A0A0A]' : ''
+                              idx > 0 ? 'border-l border-[#0A0A0A] dark:border-[#262626]' : ''
                             } ${
                               active
                                 ? activeClass
-                                : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F7F7F5]'
+                                : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F7F7F5] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:bg-[#1C1C1C]'
                             }`}
                           >
                             {pol.label}
@@ -928,7 +940,7 @@ export function StudioStage({
                   <div>
                     <label
                       htmlFor="slide-eyebrow"
-                      className="font-mono-label mb-1.5 block text-[11px] text-[#525252]"
+                      className="font-mono-label mb-1.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                     >
                       EYEBROW LABEL
                     </label>
@@ -937,7 +949,7 @@ export function StudioStage({
                       type="text"
                       value={currentSlide.eyebrow}
                       onChange={(e) => updateField('eyebrow', e.target.value)}
-                      className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-xs uppercase text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                      className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-xs uppercase text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:focus:border-[#D4FF00]"
                     />
                   </div>
 
@@ -945,7 +957,7 @@ export function StudioStage({
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="slide-headline"
-                        className="font-mono-label mb-1.5 block text-[11px] text-[#525252]"
+                        className="font-mono-label mb-1.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                       >
                         HEADLINE
                       </label>
@@ -954,13 +966,13 @@ export function StudioStage({
                         type="text"
                         value={currentSlide.headline}
                         onChange={(e) => updateField('headline', e.target.value)}
-                        className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-display text-sm font-bold text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                        className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-display text-sm font-bold text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:focus:border-[#D4FF00]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="slide-stat"
-                        className="font-mono-label mb-1.5 block text-[11px] text-[#525252]"
+                        className="font-mono-label mb-1.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                       >
                         HIGHLIGHT STAT
                       </label>
@@ -972,7 +984,7 @@ export function StudioStage({
                           updateField('highlight_stat', e.target.value || undefined)
                         }
                         placeholder="Optional"
-                        className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-display text-sm font-bold text-[#0A0A0A] placeholder:font-sans placeholder:font-normal placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none"
+                        className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-display text-sm font-bold text-[#0A0A0A] placeholder:font-sans placeholder:font-normal placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00]"
                       />
                     </div>
                   </div>
@@ -980,7 +992,7 @@ export function StudioStage({
                   <div>
                     <label
                       htmlFor="slide-body"
-                      className="font-mono-label mb-1.5 block text-[11px] text-[#525252]"
+                      className="font-mono-label mb-1.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                     >
                       BODY COPY
                     </label>
@@ -989,14 +1001,14 @@ export function StudioStage({
                       rows={3}
                       value={currentSlide.body}
                       onChange={(e) => updateField('body', e.target.value)}
-                      className="w-full resize-none border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 text-sm leading-relaxed text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none"
+                      className="w-full resize-none border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 text-sm leading-relaxed text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:focus:border-[#D4FF00]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="slide-footer"
-                      className="font-mono-label mb-1.5 block text-[11px] text-[#525252]"
+                      className="font-mono-label mb-1.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                     >
                       FOOTER NOTE (OPTIONAL)
                     </label>
@@ -1008,20 +1020,20 @@ export function StudioStage({
                         updateField('footer_note', e.target.value || undefined)
                       }
                       placeholder="e.g. PEAK VELOCITY: OCTOBER 2026"
-                      className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-xs uppercase text-[#0A0A0A] placeholder:normal-case placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none"
+                      className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2.5 font-mono text-xs uppercase text-[#0A0A0A] placeholder:normal-case placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00]"
                     />
                   </div>
 
                   {/* Image / Resource Slot Controls inside Card Editor */}
-                  <div className="border-t border-[#E5E5E5] pt-5">
+                  <div className="border-t border-[#E5E5E5] pt-5 dark:border-[#262626]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono-label text-[11px] text-[#525252]">
+                      <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
                         EMBEDDED IMAGE / RESOURCE SLOT
                       </span>
                       <button
                         type="button"
                         onClick={() => studioImageInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 font-mono-label text-[10px] font-medium text-[#0A0A0A] underline-offset-4 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 font-mono-label text-[10px] font-medium text-[#0A0A0A] underline-offset-4 hover:underline dark:text-[#D4FF00] cursor-pointer"
                       >
                         <Upload className="h-3 w-3" aria-hidden="true" />
                         <span>UPLOAD NEW PNG/JPG</span>
@@ -1041,8 +1053,8 @@ export function StudioStage({
                               aria-pressed={isSelected}
                               className={`group flex items-center gap-2 border p-1.5 pr-2.5 text-left transition-all cursor-pointer ${
                                 isSelected
-                                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#D4FF00]'
-                                  : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:border-[#0A0A0A]'
+                                  ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#D4FF00] dark:border-[#D4FF00]'
+                                  : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:border-[#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00]'
                               }`}
                             >
                               <img
@@ -1063,7 +1075,7 @@ export function StudioStage({
                       <div className="mt-3">
                         <label
                           htmlFor="slide-image-caption"
-                          className="font-mono-label mb-1.5 block text-[10.5px] text-[#525252]"
+                          className="font-mono-label mb-1.5 block text-[10.5px] text-[#525252] dark:text-[#A3A3A3]"
                         >
                           FIGURE CAPTION
                         </label>
@@ -1076,7 +1088,7 @@ export function StudioStage({
                             updateField('image_caption', e.target.value || undefined)
                           }
                           placeholder="e.g. FIGMA HANDOFF V3"
-                          className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2 font-mono text-xs uppercase text-[#0A0A0A] placeholder:normal-case placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none"
+                          className="w-full border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2 font-mono text-xs uppercase text-[#0A0A0A] placeholder:normal-case placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00]"
                         />
                       </div>
                     )}
@@ -1091,23 +1103,23 @@ export function StudioStage({
       {/* FORMAT VIEW 2: SOCIAL CARDS (PNG Print Grid) */}
       {outputFormat === 'social_cards' && (
         <section className="mt-8" aria-label="Social cards export grid">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E5] pb-4">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E5] pb-4 dark:border-[#262626]">
             <div>
-              <p className="font-mono-label text-xs font-medium text-[#0A0A0A]">
-                SOCIAL CARDS (1080 × 1350 PNG PRINTS)
+              <p className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]">
+                {t.intake.formats.social_cards.label} (1080 × 1350 PNG)
               </p>
-              <p className="mt-1 text-sm text-[#525252]">
-                Export individual proof-of-work cards or jump into the deck editor to rewrite any card.
+              <p className="mt-1 text-sm text-[#525252] dark:text-[#A3A3A3]">
+                {t.studio.contactSheetSub}
               </p>
             </div>
             <button
               type="button"
               onClick={() => void handleDownloadAll()}
               disabled={exportingAll}
-              className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] cursor-pointer whitespace-nowrap"
+              className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] dark:border-[#D4FF00] cursor-pointer whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{exportingAll ? 'EXPORTING ALL...' : 'DOWNLOAD ALL PNGS'}</span>
+              <span>{exportingAll ? t.studio.exportingAllPngs : t.studio.batchDownloadPngs}</span>
             </button>
           </div>
 
@@ -1129,10 +1141,12 @@ export function StudioStage({
                   <button
                     type="button"
                     onClick={() => void handleDownloadSlide(slide, idx + 1)}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 border border-[#0A0A0A] bg-[#FFFFFF] px-3 py-2 font-mono-label text-[10px] font-medium text-[#0A0A0A] hover:bg-[#D4FF00] cursor-pointer"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 border border-[#0A0A0A] bg-[#FFFFFF] px-3 py-2 font-mono-label text-[10px] font-medium text-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] cursor-pointer"
                   >
                     <Download className="h-3 w-3" aria-hidden="true" />
-                    <span>DOWNLOAD PNG #{String(idx + 1).padStart(2, '0')}</span>
+                    <span>
+                      {t.studio.downloadPng} #{String(idx + 1).padStart(2, '0')}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -1141,7 +1155,7 @@ export function StudioStage({
                       setActiveTab('edit');
                       onOutputFormatChange('slides');
                     }}
-                    className="border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2 font-mono-label text-[10px] text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A] cursor-pointer"
+                    className="border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2 font-mono-label text-[10px] text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3] dark:hover:border-[#D4FF00] dark:hover:text-[#F7F7F5] cursor-pointer"
                   >
                     EDIT
                   </button>
@@ -1280,7 +1294,7 @@ export function StudioStage({
               </div>
 
               {/* Playback Bar */}
-              <div className="mt-4 flex items-center gap-3 border border-[#0A0A0A] bg-[#FFFFFF] p-3">
+              <div className="mt-4 flex items-center gap-3 border border-[#0A0A0A] bg-[#FFFFFF] p-3 dark:border-[#262626] dark:bg-[#141414]">
                 <button
                   type="button"
                   onClick={() => setIsPlayingStoryboard((p) => !p)}
@@ -1309,10 +1323,10 @@ export function StudioStage({
                       onClick={() => goToSlide(idx)}
                       className={`h-2 flex-1 transition-colors cursor-pointer ${
                         idx === safeIndex
-                          ? 'bg-[#0A0A0A]'
+                          ? 'bg-[#0A0A0A] dark:bg-[#F7F7F5]'
                           : idx < safeIndex
                             ? 'bg-[#D4FF00] border border-[#0A0A0A]'
-                            : 'bg-[#E5E5E5] hover:bg-[#A3A3A3]'
+                            : 'bg-[#E5E5E5] hover:bg-[#A3A3A3] dark:bg-[#262626] dark:hover:bg-[#525252]'
                       }`}
                     />
                   ))}
@@ -1322,17 +1336,17 @@ export function StudioStage({
           </div>
 
           {/* Right: Scene-by-Scene Storyboard Beats */}
-          <div className="border border-[#0A0A0A] bg-[#FFFFFF] p-6 sm:p-8 lg:col-span-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
-              <h2 className="font-mono-label text-xs font-medium text-[#0A0A0A]">
+          <div className="border border-[#0A0A0A] bg-[#FFFFFF] p-6 dark:border-[#262626] dark:bg-[#141414] sm:p-8 lg:col-span-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4 dark:border-[#262626]">
+              <h2 className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]">
                 TIMELINE BEATS (15.6S SEQUENCE)
               </h2>
-              <span className="border border-[#0A0A0A] bg-[#F7F7F5] px-2 py-0.5 font-mono-label text-[9.5px] text-[#0A0A0A]">
+              <span className="border border-[#0A0A0A] bg-[#F7F7F5] px-2 py-0.5 font-mono-label text-[9.5px] text-[#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#D4FF00]">
                 MP4 EXPORT COMING SOON
               </span>
             </div>
 
-            <ol className="mt-4 divide-y divide-[#E5E5E5]">
+            <ol className="mt-4 divide-y divide-[#E5E5E5] dark:divide-[#262626]">
               {slides.map((slide, idx) => {
                 const isCurrent = idx === safeIndex;
                 return (
@@ -1344,7 +1358,9 @@ export function StudioStage({
                         goToSlide(idx);
                       }}
                       className={`flex w-full items-start justify-between gap-4 py-3.5 px-3 text-left transition-colors cursor-pointer ${
-                        isCurrent ? 'bg-[#D4FF00] text-[#0A0A0A]' : 'hover:bg-[#F7F7F5]'
+                        isCurrent
+                          ? 'bg-[#D4FF00] text-[#0A0A0A]'
+                          : 'text-[#0A0A0A] hover:bg-[#F7F7F5] dark:text-[#F7F7F5] dark:hover:bg-[#1C1C1C]'
                       }`}
                     >
                       <div className="min-w-0">
@@ -1364,14 +1380,14 @@ export function StudioStage({
               })}
             </ol>
 
-            <div className="mt-6 border-t border-[#E5E5E5] pt-4 text-xs leading-relaxed text-[#525252]">
+            <div className="mt-6 border-t border-[#E5E5E5] pt-4 text-xs leading-relaxed text-[#525252] dark:border-[#262626] dark:text-[#A3A3A3]">
               Want direct 1080×1350 MP4 video rendering prioritized next? Let us know in{' '}
               <button
                 type="button"
                 onClick={handleOpenFeedbackManual}
-                className="font-medium text-[#0A0A0A] underline underline-offset-4 cursor-pointer"
+                className="font-medium text-[#0A0A0A] underline underline-offset-4 dark:text-[#D4FF00] cursor-pointer"
               >
-                Give Feedback
+                {t.studio.giveFeedback}
               </button>
               — meanwhile, you can export your full PDF deck or PNG cards right now.
             </div>
@@ -1381,16 +1397,16 @@ export function StudioStage({
 
       {/* Full Story Deck Contact Sheet (shown beneath Slides / Deck view) */}
       {outputFormat === 'slides' && (
-        <section className="mt-16 border-t border-[#E5E5E5] pt-10" aria-labelledby="contact-sheet-heading">
+        <section className="mt-16 border-t border-[#E5E5E5] pt-10 dark:border-[#262626]" aria-labelledby="contact-sheet-heading">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
             <h2
               id="contact-sheet-heading"
-              className="font-mono-label text-xs font-medium text-[#0A0A0A]"
+              className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]"
             >
-              FULL STORY DECK CONTACT SHEET ({slides.length} CARDS)
+              {t.studio.contactSheetTitle} ({slides.length})
             </h2>
-            <span className="font-mono-label text-[11px] text-[#525252]">
-              SELECT ANY CARD TO INSPECT, EDIT, OR EXPORT
+            <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+              {t.studio.contactSheetSub}
             </span>
           </div>
 
@@ -1413,17 +1429,17 @@ export function StudioStage({
       )}
 
       {/* Subtle Studio Footer with Manual Feedback Entry */}
-      <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E5E5] pt-6">
-        <span className="font-mono-label text-[10.5px] text-[#525252]">
-          WRAPPA STUDIO // ALL EXPORTS RENDERED LOCALLY
+      <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E5E5] pt-6 dark:border-[#262626]">
+        <span className="font-mono-label text-[10.5px] text-[#525252] dark:text-[#A3A3A3]">
+          {t.studio.footerBanner}
         </span>
         <button
           type="button"
           onClick={handleOpenFeedbackManual}
-          className="font-mono-label inline-flex items-center gap-1.5 text-[10.5px] text-[#525252] underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:underline cursor-pointer"
+          className="font-mono-label inline-flex items-center gap-1.5 text-[10.5px] text-[#525252] underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:underline dark:text-[#A3A3A3] dark:hover:text-[#D4FF00] cursor-pointer"
         >
           <MessageSquare className="h-3 w-3" aria-hidden="true" />
-          <span>GIVE FEEDBACK</span>
+          <span>{t.studio.giveFeedback}</span>
         </button>
       </footer>
 

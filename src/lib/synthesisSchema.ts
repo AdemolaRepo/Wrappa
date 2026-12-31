@@ -1,4 +1,5 @@
 import type {
+  AppLanguage,
   ArtifactCategory,
   ArtifactSourceId,
   OutputFormat,
@@ -27,6 +28,8 @@ const VALID_CATEGORIES = new Set<ArtifactCategory>([
 ]);
 
 const VALID_SCOPES = new Set<RecapScope>(['project', 'full_year', 'research']);
+
+const VALID_LANGUAGES = new Set<AppLanguage>(['en', 'fr', 'es']);
 
 const VALID_OUTPUT_FORMATS = new Set<OutputFormat>([
   'slides',
@@ -167,6 +170,15 @@ export function validateSynthesisRequest(
     return { ok: false, error: 'Unsupported output format requested.' };
   }
 
+  let language: AppLanguage = 'en';
+  if (raw.language !== undefined) {
+    if (typeof raw.language === 'string' && VALID_LANGUAGES.has(raw.language as AppLanguage)) {
+      language = raw.language as AppLanguage;
+    } else {
+      return { ok: false, error: "Unsupported language. Expected 'en', 'fr', or 'es'." };
+    }
+  }
+
   const projectQuery =
     typeof raw.projectQuery === 'string' ? raw.projectQuery.trim().slice(0, 160) : undefined;
   if (scope === 'project' && !projectQuery) {
@@ -296,6 +308,7 @@ export function validateSynthesisRequest(
     ok: true,
     data: {
       scope,
+      language,
       outputFormat,
       projectQuery,
       contextUrl,

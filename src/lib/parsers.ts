@@ -1,5 +1,6 @@
 import type {
   AISourceId,
+  AppLanguage,
   ArtifactCategory,
   ArtifactSourceId,
   ChatSourceId,
@@ -1396,6 +1397,7 @@ export function buildSynthesisPayload(
   files: UploadedSourceFile[],
   options: {
     scope: RecapScope;
+    language?: AppLanguage;
     outputFormat?: OutputFormat;
     projectQuery?: string;
     contextUrl?: string;
@@ -1520,6 +1522,7 @@ export function buildSynthesisPayload(
 
   const payload: SynthesisRequestPayload = {
     scope: options.scope,
+    language: options.language ?? 'en',
     outputFormat: options.outputFormat ?? 'slides',
     projectQuery: useKeywords ? options.projectQuery?.trim() || undefined : undefined,
     contextUrl: contextValidation.valid ? contextValidation.normalized : undefined,

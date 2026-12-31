@@ -65,6 +65,29 @@ function loadImageElement(dataUrl: string): Promise<HTMLImageElement | null> {
   });
 }
 
+let cachedLightIconPromise: Promise<HTMLImageElement | null> | null = null;
+let cachedDarkIconPromise: Promise<HTMLImageElement | null> | null = null;
+
+function loadWrappaIcon(variant: 'light' | 'dark'): Promise<HTMLImageElement | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (variant === 'dark') {
+    if (!cachedDarkIconPromise) {
+      cachedDarkIconPromise = loadImageElement('/wrappa-icon-dark.png').then((img) => {
+        if (!img) cachedDarkIconPromise = null;
+        return img;
+      });
+    }
+    return cachedDarkIconPromise;
+  }
+  if (!cachedLightIconPromise) {
+    cachedLightIconPromise = loadImageElement('/wrappa-icon.png').then((img) => {
+      if (!img) cachedLightIconPromise = null;
+      return img;
+    });
+  }
+  return cachedLightIconPromise;
+}
+
 function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -120,6 +143,8 @@ export async function renderSlideToDataUrl(
       embeddedImg = await loadImageElement(safeDataUrl);
     }
   }
+  const isDarkSlide = slide.polarity === 'dark';
+  const wrappaIcon = await loadWrappaIcon(isDarkSlide ? 'dark' : 'light');
   const hasImage = Boolean(embeddedImg);
 
   const width = 1080;
@@ -266,12 +291,36 @@ export async function renderSlideToDataUrl(
 
   ctx.fillStyle = muted;
   ctx.font = '500 20px "JetBrains Mono", monospace';
-  const footerLeft = (slide.footer_note || 'WRAPPA').toUpperCase();
+  const footerLeft = (slide.footer_note || 'WRAPPA ARCHIVE').toUpperCase();
   ctx.fillText(footerLeft, pad, bottomRuleY + 24);
 
+  // Subtle corner watermark: Diagonal Fold icon + WRAPPA wordmark (Space Grotesk Bold)
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.font = '700 22px "Space Grotesk", sans-serif';
   const brandMark = 'WRAPPA';
   const brandW = ctx.measureText(brandMark).width;
-  ctx.fillText(brandMark, width - pad - brandW, bottomRuleY + 24);
+  const brandX = width - pad - brandW;
+  const brandY = bottomRuleY + 22;
+
+  ctx.fillStyle = muted;
+  ctx.fillText(brandMark, brandX, brandY);
+
+  if (wrappaIcon) {
+    const iconBox = 28;
+    const iconGap = 10;
+    const iconX = brandX - iconGap - iconBox;
+    const iconY = bottomRuleY + 19;
+
+    if (isDark) {
+      ctx.drawImage(wrappaIcon, iconX, iconY, iconBox, iconBox);
+    } else {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(wrappaIcon, iconX, iconY, iconBox, iconBox);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.restore();
 
   return canvas.toDataURL('image/png');
 }

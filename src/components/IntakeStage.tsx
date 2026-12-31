@@ -30,6 +30,7 @@ import {
   validateContextUrl,
 } from '../lib/parsers';
 import { readRasterFileAsDataUrl } from '../lib/slideMedia';
+import { useLanguage } from '../contexts/LanguageContext';
 import { HeroPreviewDeck } from './HeroPreviewDeck';
 import { MiniInterviewCard } from './MiniInterviewCard';
 import {
@@ -214,6 +215,7 @@ export function IntakeStage({
   onGenerate,
   onTryDemo,
 }: IntakeStageProps) {
+  const { t } = useLanguage();
   const [parseError, setParseError] = useState<string | null>(null);
   const [parsingCategory, setParsingCategory] = useState<ArtifactCategory | null>(null);
   const [dragOverCategory, setDragOverCategory] = useState<ArtifactCategory | null>(null);
@@ -401,44 +403,43 @@ export function IntakeStage({
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7"
             >
-              <p className="font-mono-label mb-5 inline-block border border-[#0A0A0A] bg-[#D4FF00] px-2.5 py-1 text-[10.5px] font-medium text-[#0A0A0A]">
-                ANY JOURNEY // ANY FORMAT
+              <p className="font-mono-label mb-5 inline-block border border-[#0A0A0A] bg-[#D4FF00] px-2.5 py-1 text-[10.5px] font-medium text-[#0A0A0A] dark:border-[#D4FF00]">
+                {t.hero.badge}
               </p>
 
-              <h1 className="headline-tight text-5xl font-bold text-[#0A0A0A] sm:text-6xl lg:text-[74px]">
-                You did the work. Now wrap the story.
+              <h1 className="headline-tight text-5xl font-bold text-[#0A0A0A] dark:text-[#F7F7F5] sm:text-6xl lg:text-[74px]">
+                {t.hero.headline}
               </h1>
 
-              <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-[#525252] [text-wrap:pretty] sm:text-lg">
-                Turn your scattered projects, docs, notes, and AI chats into a sharp, shareable
-                wrap—built for the people who build in silence.
+              <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-[#525252] dark:text-[#A3A3A3] [text-wrap:pretty] sm:text-lg">
+                {t.hero.subheadline}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
                   onClick={scrollToIntake}
-                  className="btn-tactile inline-flex items-center gap-2.5 border border-[#0A0A0A] bg-[#D4FF00] px-6 py-4 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#C6F000] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                  className="btn-tactile inline-flex items-center gap-2.5 border border-[#0A0A0A] bg-[#D4FF00] px-6 py-4 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#C6F000] dark:border-[#D4FF00] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                 >
-                  <span>START YOUR WRAP</span>
+                  <span>{t.hero.primaryCta}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   onClick={onTryDemo}
-                  className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-6 py-4 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                  className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-6 py-4 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1C1C1C] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                 >
-                  <span>TRY DEMO</span>
+                  <span>{t.hero.secondaryCta}</span>
                 </button>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-label text-[10.5px] text-[#525252]">
-                <span>LOCAL BROWSER PARSE</span>
+              <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-label text-[10.5px] text-[#525252] dark:text-[#A3A3A3]">
+                <span>{t.hero.trustLocal}</span>
                 <span aria-hidden="true">·</span>
-                <span>RAW FILES NEVER STORED</span>
+                <span>{t.hero.trustNeverStored}</span>
                 <span aria-hidden="true">·</span>
-                <span>DECKS, SOCIAL CARDS & INFOGRAPHICS</span>
+                <span>{t.hero.trustFormats}</span>
               </div>
             </motion.div>
 
@@ -475,17 +476,17 @@ export function IntakeStage({
         className="bg-archive-dots w-full scroll-mt-20 py-10 sm:py-14"
       >
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-10">
-          <div className="border border-[#0A0A0A] bg-[#FFFFFF] p-6 shadow-[6px_6px_0px_#0A0A0A] sm:p-10">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E5] pb-6">
+          <div className="border border-[#0A0A0A] bg-[#FFFFFF] p-6 shadow-[6px_6px_0px_#0A0A0A] dark:border-[#262626] dark:bg-[#141414] dark:shadow-[6px_6px_0px_#D4FF00] sm:p-10">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E5E5] pb-6 dark:border-[#262626]">
               <div>
-                <p className="font-mono-label text-[11px] font-medium text-[#525252]">
-                  WRAPPA JOURNEY WORKBENCH
+                <p className="font-mono-label text-[11px] font-medium text-[#525252] dark:text-[#A3A3A3]">
+                  {t.intake.workbenchEyebrow}
                 </p>
                 <h2
                   id="workbench-heading"
-                  className="headline-tight mt-2 text-3xl font-bold text-[#0A0A0A] sm:text-4xl"
+                  className="headline-tight mt-2 text-3xl font-bold text-[#0A0A0A] dark:text-[#F7F7F5] sm:text-4xl"
                 >
-                  Drop any mix of your work.
+                  {t.intake.workbenchHeadline}
                 </h2>
               </div>
 
@@ -493,11 +494,11 @@ export function IntakeStage({
                 <span
                   className={`border px-2.5 py-1 font-medium ${
                     artifactCount > 0
-                      ? 'border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A]'
-                      : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#525252]'
+                      ? 'border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A] dark:border-[#D4FF00]'
+                      : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#525252] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#A3A3A3]'
                   }`}
                 >
-                  {artifactCount} / {MAX_ARTIFACTS} ARTIFACTS READY
+                  {artifactCount} / {MAX_ARTIFACTS} {t.intake.artifactsReady}
                 </span>
               </div>
             </div>
@@ -509,15 +510,15 @@ export function IntakeStage({
             >
               {/* Left Column: 3 Multi-Artifact Categories + Uploaded Ledger */}
               <div className="lg:col-span-7" aria-labelledby="sources-heading">
-                <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-[#E5E5E5] pb-3">
+                <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-[#E5E5E5] pb-3 dark:border-[#262626]">
                   <h3
                     id="sources-heading"
-                    className="font-mono-label text-xs font-medium text-[#0A0A0A]"
+                    className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]"
                   >
-                    01. UPLOAD JOURNEY ARTIFACTS
+                    {t.intake.step01Title}
                   </h3>
-                  <span className="font-mono-label text-[11px] text-[#525252]">
-                    MIX ANY COMBINATION (UP TO {MAX_ARTIFACTS})
+                  <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+                    {t.intake.step01Hint}
                   </span>
                 </div>
 
@@ -529,6 +530,7 @@ export function IntakeStage({
                     const isDragOver = dragOverCategory === spec.id && !isFull;
                     const isFreshDrop = recentDroppedCategory === spec.id;
                     const Icon = spec.Icon;
+                    const catCopy = t.intake.categories[spec.id];
 
                     return (
                       <div
@@ -551,12 +553,12 @@ export function IntakeStage({
                           isFreshDrop ? 'animate-drop-pulse' : ''
                         } ${
                           countForCat > 0
-                            ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF] shadow-[4px_4px_0px_#D4FF00]'
+                            ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF] shadow-[4px_4px_0px_#D4FF00] dark:border-[#D4FF00] dark:bg-[#0A0A0A]'
                             : isDragOver
-                              ? '-translate-y-0.5 border-[#0A0A0A] bg-[#D4FF00]/30 text-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A]'
+                              ? '-translate-y-0.5 border-[#0A0A0A] bg-[#D4FF00]/30 text-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] dark:border-[#D4FF00] dark:bg-[#D4FF00]/20 dark:text-[#F7F7F5] dark:shadow-[4px_4px_0px_#D4FF00]'
                               : isFull
-                                ? 'border-[#E5E5E5] bg-[#F7F7F5] text-[#737373]'
-                                : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:-translate-y-0.5 hover:border-[#0A0A0A] hover:bg-[#FFFFFF] hover:shadow-[4px_4px_0px_#0A0A0A]'
+                                ? 'border-[#E5E5E5] bg-[#F7F7F5] text-[#737373] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#737373]'
+                                : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:-translate-y-0.5 hover:border-[#0A0A0A] hover:bg-[#FFFFFF] hover:shadow-[4px_4px_0px_#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1A1A1A] dark:hover:shadow-[4px_4px_0px_#D4FF00]'
                         }`}
                       >
                         <div className="p-5">
@@ -564,37 +566,45 @@ export function IntakeStage({
                             {countForCat > 0 ? (
                               <span className="inline-flex items-center gap-1 bg-[#D4FF00] px-1.5 py-0.5 font-mono-label text-[9.5px] font-medium text-[#0A0A0A] whitespace-nowrap">
                                 <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                                <span>{countForCat} ADDED</span>
+                                <span>
+                                  {countForCat} {t.intake.addedSuffix}
+                                </span>
                               </span>
                             ) : (
-                              <span className="font-mono-label text-[9.5px] text-[#525252] truncate">
+                              <span className="font-mono-label text-[9.5px] text-[#525252] dark:text-[#A3A3A3] truncate">
                                 {spec.formatsLabel}
                               </span>
                             )}
                             <Icon
                               className={`h-4 w-4 shrink-0 ${
-                                countForCat > 0 ? 'text-[#D4FF00]' : 'text-[#525252]'
+                                countForCat > 0
+                                  ? 'text-[#D4FF00]'
+                                  : 'text-[#525252] dark:text-[#A3A3A3]'
                               }`}
                               aria-hidden="true"
                             />
                           </div>
 
                           <h4 className="font-display mt-3 text-xl font-bold tracking-[-0.03em]">
-                            {spec.name}
+                            {catCopy.name}
                           </h4>
 
                           <p
                             className={`mt-2 text-xs leading-relaxed ${
-                              countForCat > 0 ? 'text-[#A3A3A3]' : 'text-[#525252]'
+                              countForCat > 0
+                                ? 'text-[#A3A3A3]'
+                                : 'text-[#525252] dark:text-[#A3A3A3]'
                             }`}
                           >
-                            {spec.hint}
+                            {catCopy.hint}
                           </p>
                         </div>
 
                         <div
                           className={`border-t px-5 py-3 ${
-                            countForCat > 0 ? 'border-[#262626]' : 'border-[#E5E5E5]'
+                            countForCat > 0
+                              ? 'border-[#262626]'
+                              : 'border-[#E5E5E5] dark:border-[#262626]'
                           }`}
                         >
                           <input
@@ -618,24 +628,24 @@ export function IntakeStage({
                           <button
                             type="button"
                             disabled={isFull || isParsing}
-                            aria-label={`Upload ${spec.name} files`}
+                            aria-label={`Upload ${catCopy.name} files`}
                             onClick={() => fileInputRefs.current[spec.id]?.click()}
-                            className={`flex w-full items-center justify-between text-left font-mono-label text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                            className={`flex w-full items-center justify-between gap-2 text-left font-mono-label text-[10.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
                               countForCat > 0
                                 ? 'text-[#D4FF00] hover:text-[#FFFFFF] cursor-pointer focus-visible:outline-[#D4FF00]'
                                 : isFull
                                   ? 'text-[#737373] cursor-not-allowed'
-                                  : 'text-[#0A0A0A] hover:underline cursor-pointer focus-visible:outline-[#0A0A0A]'
+                                  : 'text-[#0A0A0A] hover:underline dark:text-[#F7F7F5] dark:hover:text-[#D4FF00] cursor-pointer focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]'
                             }`}
                           >
                             <span className="whitespace-nowrap">
                               {isParsing
-                                ? 'PARSING...'
+                                ? t.intake.parsing
                                 : isFull
-                                  ? `MAX ${MAX_ARTIFACTS} REACHED`
+                                  ? t.intake.maxReached
                                   : countForCat > 0
-                                    ? 'ADD MORE FILES'
-                                    : 'DROP OR UPLOAD'}
+                                    ? t.intake.addMoreFiles
+                                    : t.intake.dropOrUpload}
                             </span>
                             {!isFull && (
                               <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -653,7 +663,7 @@ export function IntakeStage({
                     className="mt-4 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-3 text-sm text-[#0A0A0A]"
                   >
                     <span className="font-mono-label mr-2 text-[11px] font-medium">
-                      UPLOAD NOTE:
+                      {t.intake.uploadNote}
                     </span>
                     <span>{parseError}</span>
                   </div>
@@ -662,25 +672,27 @@ export function IntakeStage({
                 {/* Uploaded Artifacts Ledger */}
                 <div className="mt-6">
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono-label text-[11px] text-[#525252]">
-                      PARSED IN BROWSER MEMORY
+                    <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+                      {t.intake.parsedInMemory}
                     </span>
                     {liveSummary && (
-                      <span className="font-mono-label text-[11px] text-[#0A0A0A]">
-                        EST. ~{liveSummary.estimated_tokens.toLocaleString()} TOKENS
+                      <span className="font-mono-label text-[11px] text-[#0A0A0A] dark:text-[#D4FF00]">
+                        {t.intake.estTokensPrefix}
+                        {liveSummary.estimated_tokens.toLocaleString()} {t.intake.tokensSuffix}
                       </span>
                     )}
                   </div>
 
                   {uploadedFiles.length === 0 ? (
-                    <div className="border border-dashed border-[#A3A3A3] bg-[#F7F7F5] px-5 py-7 text-sm text-[#525252]">
-                      No artifacts loaded yet. Drop docs, notes, screenshots, Figma notes, or AI
-                      chats above — or click{' '}
-                      <span className="font-medium text-[#0A0A0A]">Try Demo</span> to explore the
-                      WRAPPA Studio immediately.
+                    <div className="border border-dashed border-[#A3A3A3] bg-[#F7F7F5] px-5 py-7 text-sm text-[#525252] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#A3A3A3]">
+                      {t.intake.emptyLedgerLead}{' '}
+                      <span className="font-medium text-[#0A0A0A] dark:text-[#F7F7F5]">
+                        {t.intake.emptyLedgerMiddle}
+                      </span>{' '}
+                      {t.intake.emptyLedgerTrail}
                     </div>
                   ) : (
-                    <ul className="divide-y divide-[#E5E5E5] border border-[#0A0A0A] bg-[#FFFFFF]">
+                    <ul className="divide-y divide-[#E5E5E5] border border-[#0A0A0A] bg-[#FFFFFF] dark:divide-[#262626] dark:border-[#262626] dark:bg-[#0A0A0A]">
                       {uploadedFiles.map((item) => {
                         const itemId = item.id ?? `${item.source}-${item.fileName}`;
                         const metaDetail = item.mediaMeta
@@ -701,23 +713,23 @@ export function IntakeStage({
                                 <img
                                   src={item.mediaMeta.previewUrl}
                                   alt={`Preview of ${item.fileName}`}
-                                  className="h-11 w-11 shrink-0 border border-[#0A0A0A] object-cover"
+                                  className="h-11 w-11 shrink-0 border border-[#0A0A0A] object-cover dark:border-[#262626]"
                                 />
                               )}
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                                   <span className="border border-[#0A0A0A] bg-[#D4FF00] px-1.5 py-0.5 font-mono-label text-[10px] font-medium text-[#0A0A0A]">
                                     {item.source === 'docs'
-                                      ? 'DOCS & NOTES'
+                                      ? t.intake.categories.docs_notes.name.toUpperCase()
                                       : item.source === 'media'
-                                        ? 'DESIGN & MEDIA'
+                                        ? t.intake.categories.design_media.name.toUpperCase()
                                         : item.source.toUpperCase()}
                                   </span>
-                                  <span className="truncate text-sm font-medium text-[#0A0A0A]">
+                                  <span className="truncate text-sm font-medium text-[#0A0A0A] dark:text-[#F7F7F5]">
                                     {item.fileName}
                                   </span>
                                 </div>
-                                <p className="font-mono-label mt-1.5 text-[11px] text-[#525252]">
+                                <p className="font-mono-label mt-1.5 text-[11px] text-[#525252] dark:text-[#A3A3A3]">
                                   {metaDetail}
                                 </p>
                               </div>
@@ -730,7 +742,7 @@ export function IntakeStage({
                                 onRemoveArtifactFile(itemId);
                               }}
                               aria-label={`Remove uploaded file ${item.fileName}`}
-                              className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#E5E5E5] text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                              className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#E5E5E5] text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF] dark:border-[#262626] dark:text-[#A3A3A3] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                             >
                               <X className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -753,24 +765,24 @@ export function IntakeStage({
               {/* Right Column: Scope, Preferred Output Format, Context Link & Actions */}
               <div className="flex flex-col justify-between lg:col-span-5" aria-labelledby="context-heading">
                 <div className="space-y-6">
-                  <div className="border-b border-[#E5E5E5] pb-3">
+                  <div className="border-b border-[#E5E5E5] pb-3 dark:border-[#262626]">
                     <h3
                       id="context-heading"
-                      className="font-mono-label text-xs font-medium text-[#0A0A0A]"
+                      className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]"
                     >
-                      02. WRAP SCOPE, FORMAT & CONTEXT
+                      {t.intake.step02Title}
                     </h3>
                   </div>
 
                   {/* Wrap Scope 3-Way Toggle */}
                   <div>
-                    <span className="font-mono-label mb-2.5 block text-[11px] text-[#525252]">
-                      WRAP SCOPE
+                    <span className="font-mono-label mb-2.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+                      {t.intake.wrapScope}
                     </span>
                     <div
                       role="group"
-                      aria-label="Wrap scope"
-                      className="grid grid-cols-3 border border-[#0A0A0A] bg-[#FFFFFF]"
+                      aria-label={t.intake.wrapScope}
+                      className="grid grid-cols-3 border border-[#0A0A0A] bg-[#FFFFFF] dark:border-[#262626] dark:bg-[#0A0A0A]"
                     >
                       {SCOPE_OPTIONS.map((opt, idx) => {
                         const active = scope === opt.id;
@@ -780,15 +792,15 @@ export function IntakeStage({
                             type="button"
                             aria-pressed={active}
                             onClick={() => onScopeChange(opt.id)}
-                            className={`px-2 py-3 font-mono-label text-[10px] font-medium leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0A0A0A] ${
-                              idx > 0 ? 'border-l border-[#0A0A0A]' : ''
+                            className={`px-2 py-3 font-mono-label text-[10px] font-medium leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
+                              idx > 0 ? 'border-l border-[#0A0A0A] dark:border-[#262626]' : ''
                             } ${
                               active
-                                ? 'bg-[#0A0A0A] text-[#D4FF00]'
-                                : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F7F7F5]'
+                                ? 'bg-[#0A0A0A] text-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]'
+                                : 'bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F7F7F5] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:bg-[#1C1C1C]'
                             }`}
                           >
-                            {opt.label}
+                            {t.intake.scopes[opt.id]}
                           </button>
                         );
                       })}
@@ -800,11 +812,11 @@ export function IntakeStage({
                     <div>
                       <label
                         htmlFor="project-query"
-                        className="font-mono-label mb-2 block text-[11px] text-[#0A0A0A]"
+                        className="font-mono-label mb-2 block text-[11px] text-[#0A0A0A] dark:text-[#F7F7F5]"
                       >
                         {scope === 'research'
-                          ? 'RESEARCH / THESIS FOCUS (OPTIONAL)'
-                          : 'PROJECT NAME OR FOCUS KEYWORDS'}
+                          ? t.intake.researchLabel
+                          : t.intake.projectLabel}
                       </label>
                       <input
                         id="project-query"
@@ -817,23 +829,22 @@ export function IntakeStage({
                         onBlur={() => setTouchedProject(true)}
                         placeholder={
                           scope === 'research'
-                            ? 'e.g. Climate NLP Thesis, Chapter 3 Methods'
-                            : 'e.g. Payments v2 Launch, Figma System, MVP'
+                            ? t.intake.researchPlaceholder
+                            : t.intake.projectPlaceholder
                         }
-                        className="w-full border border-[#0A0A0A] bg-[#FFFFFF] px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-2 focus:outline-offset-2 focus:outline-[#0A0A0A]"
+                        className="w-full border border-[#0A0A0A] bg-[#FFFFFF] px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:outline-2 focus:outline-offset-2 focus:outline-[#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00] dark:focus:outline-[#D4FF00]"
                       />
                       {touchedProject && projectMissing ? (
-                        <p className="mt-1.5 text-xs font-medium text-[#0A0A0A]">
-                          Enter a project name or focus keywords for your Project Wrap.
+                        <p className="mt-1.5 text-xs font-medium text-[#0A0A0A] dark:text-[#D4FF00]">
+                          {t.intake.projectRequiredError}
                         </p>
                       ) : liveSummary && projectQuery.trim() ? (
-                        <p className="font-mono-label mt-1.5 text-[11px] text-[#0A0A0A]">
-                          {liveSummary.matched_threads} MATCHING ARTIFACTS RANKED FIRST
+                        <p className="font-mono-label mt-1.5 text-[11px] text-[#0A0A0A] dark:text-[#D4FF00]">
+                          {liveSummary.matched_threads} {t.intake.matchingRankedSuffix}
                         </p>
                       ) : (
-                        <p className="mt-1.5 text-xs text-[#525252]">
-                          Keywords help prioritize matching docs, notes, and threads before
-                          synthesis.
+                        <p className="mt-1.5 text-xs text-[#525252] dark:text-[#A3A3A3]">
+                          {t.intake.keywordsHelp}
                         </p>
                       )}
                     </div>
@@ -841,34 +852,38 @@ export function IntakeStage({
 
                   {/* Preferred Output Format Selector */}
                   <div>
-                    <span className="font-mono-label mb-2.5 block text-[11px] text-[#525252]">
-                      PREFERRED OUTPUT FORMAT
+                    <span className="font-mono-label mb-2.5 block text-[11px] text-[#525252] dark:text-[#A3A3A3]">
+                      {t.intake.preferredFormat}
                     </span>
                     <div
                       role="radiogroup"
-                      aria-label="Preferred output format"
+                      aria-label={t.intake.preferredFormat}
                       className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
                     >
-                      {OUTPUT_FORMATS.map(({ id, label, detail, badge, Icon }) => {
+                      {OUTPUT_FORMATS.map(({ id, Icon }) => {
                         const active = outputFormat === id;
+                        const fmtCopy = t.intake.formats[id];
+                        const badge = 'badge' in fmtCopy ? fmtCopy.badge : undefined;
                         return (
                           <button
                             key={id}
                             type="button"
                             role="radio"
-                            aria-label={label}
+                            aria-label={fmtCopy.label}
                             aria-checked={active}
                             onClick={() => onOutputFormatChange(id)}
-                            className={`flex flex-col justify-between border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] ${
+                            className={`flex flex-col justify-between border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
                               active
-                                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF] shadow-[3px_3px_0px_#D4FF00]'
-                                : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#FFFFFF]'
+                                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF] shadow-[3px_3px_0px_#D4FF00] dark:border-[#D4FF00] dark:bg-[#0A0A0A]'
+                                : 'border-[#E5E5E5] bg-[#F7F7F5] text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#FFFFFF] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1C1C1C]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <Icon
                                 className={`h-3.5 w-3.5 shrink-0 ${
-                                  active ? 'text-[#D4FF00]' : 'text-[#0A0A0A]'
+                                  active
+                                    ? 'text-[#D4FF00]'
+                                    : 'text-[#0A0A0A] dark:text-[#A3A3A3]'
                                 }`}
                                 aria-hidden="true"
                               />
@@ -877,7 +892,7 @@ export function IntakeStage({
                                   className={`px-1.5 py-0.5 font-mono-label text-[8.5px] font-medium whitespace-nowrap ${
                                     active
                                       ? 'bg-[#D4FF00] text-[#0A0A0A]'
-                                      : 'border border-[#0A0A0A]/30 bg-[#FFFFFF] text-[#0A0A0A]'
+                                      : 'border border-[#0A0A0A]/30 bg-[#FFFFFF] text-[#0A0A0A] dark:border-[#262626] dark:bg-[#141414] dark:text-[#A3A3A3]'
                                   }`}
                                 >
                                   {badge}
@@ -885,14 +900,16 @@ export function IntakeStage({
                               )}
                             </div>
                             <p className="font-mono-label mt-2.5 text-[10.5px] font-medium">
-                              {label}
+                              {fmtCopy.label}
                             </p>
                             <p
                               className={`mt-1 text-[11px] leading-snug ${
-                                active ? 'text-[#A3A3A3]' : 'text-[#525252]'
+                                active
+                                  ? 'text-[#A3A3A3]'
+                                  : 'text-[#525252] dark:text-[#A3A3A3]'
                               }`}
                             >
-                              {detail}
+                              {fmtCopy.detail}
                             </p>
                           </button>
                         );
@@ -904,38 +921,37 @@ export function IntakeStage({
                   <div>
                     <label
                       htmlFor="context-url"
-                      className="font-mono-label mb-2 block text-[11px] text-[#525252]"
+                      className="font-mono-label mb-2 block text-[11px] text-[#525252] dark:text-[#A3A3A3]"
                     >
-                      OPTIONAL CONTEXT LINK (LINKEDIN, FIGMA, GITHUB, OR PORTFOLIO)
+                      {t.intake.contextLinkLabel}
                     </label>
                     <input
                       id="context-url"
                       type="url"
                       value={contextUrl}
                       onChange={(e) => onContextUrlChange(e.target.value)}
-                      placeholder="https://figma.com/file/... or github.com/you"
-                      className={`w-full border bg-[#FFFFFF] px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:border-[#0A0A0A] focus:outline-2 focus:outline-offset-2 focus:outline-[#0A0A0A] ${
+                      placeholder={t.intake.contextLinkPlaceholder}
+                      className={`w-full border bg-[#FFFFFF] px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-[#737373] focus:border-[#0A0A0A] focus:outline-2 focus:outline-offset-2 focus:outline-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:placeholder:text-[#737373] dark:focus:border-[#D4FF00] dark:focus:outline-[#D4FF00] ${
                         !contextCheck.valid
-                          ? 'border-[#0A0A0A]'
-                          : 'border-[#E5E5E5] hover:border-[#0A0A0A]'
+                          ? 'border-[#0A0A0A] dark:border-[#D4FF00]'
+                          : 'border-[#E5E5E5] hover:border-[#0A0A0A] dark:border-[#262626] dark:hover:border-[#D4FF00]'
                       }`}
                     />
                     {!contextCheck.valid ? (
-                      <p className="mt-1.5 text-xs font-medium text-[#0A0A0A]">
+                      <p className="mt-1.5 text-xs font-medium text-[#0A0A0A] dark:text-[#D4FF00]">
                         {contextCheck.error}
                       </p>
                     ) : (
-                      <p className="mt-1.5 text-xs text-[#525252]">
-                        Metadata context only — never scraped or fetched.
+                      <p className="mt-1.5 text-xs text-[#525252] dark:text-[#A3A3A3]">
+                        {t.intake.contextLinkHelp}
                       </p>
                     )}
                   </div>
 
                   {/* Privacy Note */}
-                  <div className="border-t border-b border-[#E5E5E5] py-4">
-                    <p className="font-mono text-[11px] leading-relaxed tracking-[0.02em] text-[#525252]">
-                      All files are parsed locally in your browser. Raw artifacts are never stored;
-                      only compact summaries are sent for synthesis.
+                  <div className="border-t border-b border-[#E5E5E5] py-4 dark:border-[#262626]">
+                    <p className="font-mono text-[11px] leading-relaxed tracking-[0.02em] text-[#525252] dark:text-[#A3A3A3]">
+                      {t.intake.privacyNote}
                     </p>
                   </div>
                 </div>
@@ -945,18 +961,18 @@ export function IntakeStage({
                   <button
                     type="submit"
                     disabled={!canGenerate}
-                    className="btn-tactile flex w-full items-center justify-center gap-2.5 border border-[#0A0A0A] bg-[#D4FF00] px-6 py-4 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#C6F000] disabled:cursor-not-allowed disabled:border-[#E5E5E5] disabled:bg-[#E5E5E5] disabled:text-[#737373] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                    className="btn-tactile flex w-full items-center justify-center gap-2.5 border border-[#0A0A0A] bg-[#D4FF00] px-6 py-4 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#C6F000] disabled:cursor-not-allowed disabled:border-[#E5E5E5] disabled:bg-[#E5E5E5] disabled:text-[#737373] dark:border-[#D4FF00] dark:disabled:border-[#262626] dark:disabled:bg-[#1C1C1C] dark:disabled:text-[#737373] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                   >
-                    <span>GENERATE WRAP</span>
+                    <span>{t.intake.generateWrap}</span>
                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </button>
 
                   <button
                     type="button"
                     onClick={onTryDemo}
-                    className="btn-tactile flex w-full items-center justify-center border border-[#0A0A0A] bg-[#FFFFFF] px-6 py-3.5 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
+                    className="btn-tactile flex w-full items-center justify-center border border-[#0A0A0A] bg-[#FFFFFF] px-6 py-3.5 font-mono-label text-xs font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1C1C1C] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
                   >
-                    TRY DEMO
+                    {t.intake.tryDemo}
                   </button>
                 </div>
               </div>

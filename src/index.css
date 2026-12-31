@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -20,7 +21,14 @@
     font-family: var(--font-sans);
     background-color: #F7F7F5;
     color: #0A0A0A;
+    color-scheme: light;
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    background-color: #0A0A0A;
+    color: #F7F7F5;
+    color-scheme: dark;
   }
 
   body {
@@ -52,17 +60,26 @@
   background-size: 24px 24px;
 }
 
-/* Tactile print-poster hover shift with Carbon Black offset shadow */
+html.dark .bg-archive-dots {
+  background-image: radial-gradient(rgba(247, 247, 245, 0.085) 1px, transparent 1px);
+}
+
+/* Tactile print-poster hover shift with Carbon Black / Acid Lime offset shadow */
 .btn-tactile {
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
               background-color 140ms ease,
-              color 140ms ease;
+              color 140ms ease,
+              border-color 140ms ease;
 }
 
 .btn-tactile:not(:disabled):hover {
   transform: translate(-2px, -2px);
   box-shadow: 4px 4px 0px #0A0A0A;
+}
+
+html.dark .btn-tactile:not(:disabled):hover {
+  box-shadow: 4px 4px 0px #D4FF00;
 }
 
 .btn-tactile:not(:disabled):active {
@@ -105,6 +122,55 @@
 
 .animate-drop-pulse {
   animation: wrappa-drop-pulse 750ms ease-out 2;
+}
+
+/* WrappaLoader: subtle breathing scale + gentle diagonal unfolding tilt */
+@keyframes wrappa-fold-breathe {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+  70% {
+    transform: scale(1.03) rotate(2.2deg);
+  }
+}
+
+/* WrappaLoader: electric acid lime #D4FF00 pulse glow */
+@keyframes wrappa-lime-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(212, 255, 0, 0.55),
+      0 0 18px 2px rgba(212, 255, 0, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(212, 255, 0, 0),
+      0 0 34px 8px rgba(212, 255, 0, 0.42);
+  }
+}
+
+@keyframes wrappa-cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.15;
+  }
+}
+
+.animate-wrappa-breathe {
+  animation: wrappa-fold-breathe 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+}
+
+.animate-wrappa-glow {
+  animation: wrappa-lime-pulse 2.2s ease-in-out infinite;
+}
+
+.animate-wrappa-cursor {
+  animation: wrappa-cursor-blink 1s steps(2, start) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

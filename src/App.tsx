@@ -31,6 +31,8 @@ import { IntakeStage } from './components/IntakeStage';
 import { SynthesizingStage } from './components/SynthesizingStage';
 import { StudioStage } from './components/StudioStage';
 import { SavedWrapsModal } from './components/SavedWrapsModal';
+import { WrappaLoader } from './components/WrappaLoader';
+import { useLanguage } from './contexts/LanguageContext';
 
 const EMPTY_INTERVIEW: InterviewContext = {
   role: '',
@@ -82,8 +84,14 @@ export default function App() {
     signInWithGoogle,
     signOutUser,
   } = useFirebaseAuth();
+  const { language, t } = useLanguage();
 
   const [stage, setStage] = useState<AppStage>('INTAKE');
+  const [bootDone, setBootDone] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('autostart') === '1';
+  });
   const [uploadedFiles, setUploadedFiles] = useState<UploadedSourceFile[]>([]);
   const [studioExtraImages, setStudioExtraImages] = useState<SlideImageAsset[]>([]);
   const [scope, setScope] = useState<RecapScope>('project');
@@ -147,6 +155,20 @@ export default function App() {
       setLoadingWraps(false);
     }
   }, []);
+
+  // Brief initial boot reveal while Firebase Auth resolves (capped so it never blocks)
+  useEffect(() => {
+    if (bootDone) return;
+    const maxTimer = window.setTimeout(() => setBootDone(true), 850);
+    let readyTimer: number | undefined;
+    if (authReady) {
+      readyTimer = window.setTimeout(() => setBootDone(true), 320);
+    }
+    return () => {
+      window.clearTimeout(maxTimer);
+      if (readyTimer !== undefined) window.clearTimeout(readyTimer);
+    };
+  }, [authReady, bootDone]);
 
   // Load user's saved wraps once auth is ready and user is signed in
   const currentUid = user?.uid ?? null;
@@ -235,6 +257,7 @@ export default function App() {
 
     const { payload, metrics } = buildSynthesisPayload(uploadedFiles, {
       scope,
+      language,
       outputFormat,
       projectQuery,
       contextUrl,
@@ -388,7 +411,30 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#0A0A0A]" data-stage={stage}>
+    <div
+      className="min-h-screen bg-[#F7F7F5] text-[#0A0A0A] transition-colors duration-150 dark:bg-[#0A0A0A] dark:text-[#F7F7F5]"
+      data-stage={stage}
+    >
+      <AnimatePresence>
+        {!bootDone && (
+          <motion.div
+            key="wrappa-boot-overlay"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A] px-6"
+          >
+            <WrappaLoader
+              surface="dark"
+              messages={t.loader.bootMessages}
+              intervalMs={600}
+              caption={t.loader.bootCaption}
+              className="w-full max-w-[340px]"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <Header
         user={user}
         authReady={authReady}
