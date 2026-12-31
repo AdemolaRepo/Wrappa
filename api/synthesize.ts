@@ -1,6 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { GoogleGenAI } from '@google/genai';
 
+export const config = {
+  maxDuration: 60,
+};
+
+export const maxDuration = 60;
+
 export interface ServerlessRequest extends IncomingMessage {
   body?: unknown;
 }
@@ -318,7 +324,7 @@ export function validateSynthesisRequest(
     return { ok: false, error: 'At least one parsed artifact or session is required.' };
   }
 
-  const threads = raw.threads.slice(0, 140).map((item, idx) => {
+  const threads = raw.threads.slice(0, 65).map((item, idx) => {
     const t = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
     const src =
       typeof t.source === 'string' && VALID_SOURCES.has(t.source as ArtifactSourceId)
@@ -331,8 +337,8 @@ export function validateSynthesisRequest(
     const prompts = Array.isArray(t.prompts)
       ? t.prompts
           .filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
-          .slice(0, 4)
-          .map((p) => p.trim().slice(0, 320))
+          .slice(0, 3)
+          .map((p) => p.trim().slice(0, 240))
       : [];
 
     return {
@@ -716,15 +722,18 @@ export async function callGeminiSynthesis(payload: SynthesisRequestPayload) {
     throw err;
   }
 
-  const maxAttempts = 3;
+  const maxAttempts = 2;
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         input: buildUserPrompt(payload),
         system_instruction: buildSystemInstruction(payload.language ?? 'en'),
+        generation_config: {
+          thinking_level: 'minimal',
+        },
         store: false,
         response_format: {
           type: 'text',
@@ -757,7 +766,7 @@ export async function callGeminiSynthesis(payload: SynthesisRequestPayload) {
           : 0;
       const isRetryable = status === 429 || status >= 500 || status === 0;
       if (attempt < maxAttempts && isRetryable) {
-        await sleep(500 * Math.pow(2, attempt - 1));
+        await sleep(400);
         continue;
       }
       break;

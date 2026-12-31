@@ -35,9 +35,9 @@ const TRIVIAL_PATTERNS: RegExp[] = [
   /^(what('?s|\s+is)\s+(the\s+)?(weather|time|date|temperature)|convert\s+\d+|how\s+many\s+\w+\s+in\s+\d+|define\s+\w+|how\s+do\s+you\s+spell|translate\s+["']?.{1,30}["']?\s+to\s+\w+)/i,
 ];
 
-const MAX_PAYLOAD_CHARS = 72_000; // ~18k tokens safely inside 15k-25k token budget
-const MAX_SAMPLE_PROMPTS_PER_THREAD = 4;
-const MAX_PROMPT_EXCERPT_CHARS = 260;
+const MAX_PAYLOAD_CHARS = 26_000; // ~6,500 tokens (keeps Gemini Flash synthesis fast, 3-6s)
+const MAX_SAMPLE_PROMPTS_PER_THREAD = 3;
+const MAX_PROMPT_EXCERPT_CHARS = 220;
 
 export function normalizeWhitespace(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
@@ -1391,7 +1391,7 @@ export function validateLinkedinUrl(url: string): { valid: boolean; normalized?:
 
 /**
  * Filter noise, rank artifacts & threads by depth & scope relevance, compute accurate metrics,
- * and compress into a token-budgeted synthesis payload (~15k-25k tokens max).
+ * and compress into a fast token-budgeted synthesis payload (~6,000-7,000 tokens max).
  */
 export function buildSynthesisPayload(
   files: UploadedSourceFile[],

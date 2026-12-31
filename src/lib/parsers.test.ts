@@ -215,6 +215,46 @@ test('buildSynthesisPayload filters by project keywords and enforces token budge
   assert.ok(JSON.stringify(payload).length <= 8500);
 });
 
+test('buildSynthesisPayload caps large archives to ~6,000-7,000 tokens while preserving top-ranked threads', () => {
+  const heavyThreads = Array.from({ length: 160 }, (_, idx) => ({
+    id: `heavy-${idx}`,
+    source: 'chatgpt' as const,
+    title: `Deep Architecture Milestone ${idx} — Distributed Settlement Pipeline`,
+    date: `2026-${String((idx % 9) + 1).padStart(2, '0')}-15`,
+    monthKey: `2026-${String((idx % 9) + 1).padStart(2, '0')}`,
+    messageCount: idx === 0 ? 90 : 14 + (idx % 10),
+    userMessageCount: idx === 0 ? 45 : 7,
+    charCount: idx === 0 ? 60_000 : 12_000,
+    samplePrompts: [
+      `Benchmarking multi-region reconciliation throughput and idempotent retry keys for milestone ${idx} across production clusters.`,
+      `Documenting trade-offs between deterministic state machines and event-sourced ledgers for sprint review ${idx}.`,
+      `Validating p99 latency drops after migrating batch workers to lock-free queues in release ${idx}.`,
+    ],
+  }));
+
+  const { payload, metrics } = buildSynthesisPayload(
+    [
+      {
+        source: 'chatgpt',
+        fileName: 'huge-conversations.json',
+        fileSizeBytes: 2_500_000,
+        rawThreadCount: heavyThreads.length,
+        meaningfulThreadCount: heavyThreads.length,
+        threads: heavyThreads,
+      },
+    ],
+    { scope: 'full_year' },
+  );
+
+  assert.equal(metrics.total_threads, 160);
+  assert.ok(
+    metrics.estimated_tokens <= 7000,
+    `Expected <= 7000 tokens, got ${metrics.estimated_tokens}`,
+  );
+  assert.ok(payload.threads.length >= 12);
+  assert.match(payload.threads[0].title, /Deep Architecture Milestone 0/);
+});
+
 test('validateLinkedinUrl blocks non-LinkedIn and javascript URLs', () => {
   assert.equal(validateLinkedinUrl('').valid, true);
   assert.equal(validateLinkedinUrl('https://www.linkedin.com/in/ada-lovelace').valid, true);

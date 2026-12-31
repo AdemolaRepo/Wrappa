@@ -156,3 +156,19 @@ test('all /api/* Vercel serverless functions have zero ../src imports and zero e
   }
 });
 
+test('api/synthesize extends Vercel maxDuration to 60s and enables minimal thinking overhead', async () => {
+  const vercelCfg = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8'),
+  );
+  assert.equal(vercelCfg.functions?.['api/synthesize.ts']?.maxDuration, 60);
+
+  const mod = await import('../../api/synthesize');
+  assert.equal(mod.config?.maxDuration, 60);
+  assert.equal(mod.maxDuration, 60);
+
+  const synthSrc = fs.readFileSync(path.resolve(process.cwd(), 'api/synthesize.ts'), 'utf8');
+  assert.match(synthSrc, /model:\s*['"]gemini-3\.5-flash-lite['"]/);
+  assert.match(synthSrc, /thinking_level:\s*['"]minimal['"]/);
+});
+
+
