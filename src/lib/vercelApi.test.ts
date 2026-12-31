@@ -8,6 +8,8 @@ import synthesizeHandler, {
   type ServerlessResponse,
 } from '../../api/synthesize';
 import feedbackHandler from '../../api/feedback';
+import linkedInShareHandler from '../../api/share/linkedin';
+import canvaExportHandler from '../../api/canva/export';
 
 function createMockReqRes(method: string, body?: unknown) {
   const req = Object.assign(new EventEmitter(), {
@@ -171,4 +173,36 @@ test('api/synthesize extends Vercel maxDuration to 60s and enables minimal think
   assert.match(synthSrc, /thinking_level:\s*['"]minimal['"]/);
 });
 
+test('Vercel /api/share/linkedin and /api/canva/export hooks enforce POST and return valid handoff URLs', async () => {
+  const getLi = createMockReqRes('GET');
+  await linkedInShareHandler(getLi.req, getLi.res);
+  assert.equal(getLi.getResult().statusCode, 405);
 
+  const postLi = createMockReqRes('POST', {
+    caption: 'My Q1 Wrap is live.',
+    scopeLabel: 'PROJECT WRAP',
+    slideCount: 6,
+  });
+  await linkedInShareHandler(postLi.req, postLi.res);
+  assert.equal(postLi.getResult().statusCode, 200);
+  const liJson = postLi.getResult().jsonPayload as Record<string, unknown>;
+  assert.equal(liJson.ok, true);
+  assert.equal(liJson.slideCount, 6);
+  assert.ok(String(liJson.composerUrl).startsWith('https://www.linkedin.com/feed/?shareActive=true'));
+
+  const getCanva = createMockReqRes('GET');
+  await canvaExportHandler(getCanva.req, getCanva.res);
+  assert.equal(getCanva.getResult().statusCode, 405);
+
+  const postCanva = createMockReqRes('POST', {
+    scopeLabel: 'PROJECT WRAP',
+    archetypeTitle: 'The Quiet Architect',
+    slides: [{ index: 1, headline: 'Built in Q1' }],
+  });
+  await canvaExportHandler(postCanva.req, postCanva.res);
+  assert.equal(postCanva.getResult().statusCode, 200);
+  const canvaJson = postCanva.getResult().jsonPayload as Record<string, unknown>;
+  assert.equal(canvaJson.ok, true);
+  assert.equal(canvaJson.slideCount, 1);
+  assert.ok(String(canvaJson.canvaUrl).startsWith('https://www.canva.com/'));
+});

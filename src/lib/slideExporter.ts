@@ -220,7 +220,7 @@ export async function renderSlideToDataUrl(
     cursorY += headlineSize * 1.03;
   }
 
-  const bottomRuleY = height - pad - 54;
+  const bottomRuleY = height - pad - 64;
 
   if (embeddedImg) {
     // Framed architectural visual slot
@@ -292,25 +292,25 @@ export async function renderSlideToDataUrl(
   ctx.fillStyle = muted;
   ctx.font = '500 20px "JetBrains Mono", monospace';
   const footerLeft = (slide.footer_note || 'WRAPPA ARCHIVE').toUpperCase();
-  ctx.fillText(footerLeft, pad, bottomRuleY + 24);
+  ctx.fillText(footerLeft, pad, bottomRuleY + 26);
 
-  // Subtle corner watermark: Diagonal Fold icon + WRAPPA wordmark (Space Grotesk Bold)
+  // Subtle corner watermark: Diagonal Fold icon + WRAPPA wordmark + wrappa.site underneath
   ctx.save();
   ctx.globalAlpha = 0.85;
   ctx.font = '700 22px "Space Grotesk", sans-serif';
   const brandMark = 'WRAPPA';
   const brandW = ctx.measureText(brandMark).width;
   const brandX = width - pad - brandW;
-  const brandY = bottomRuleY + 22;
+  const brandY = bottomRuleY + 18;
 
   ctx.fillStyle = muted;
   ctx.fillText(brandMark, brandX, brandY);
 
   if (wrappaIcon) {
-    const iconBox = 28;
-    const iconGap = 10;
+    const iconBox = 26;
+    const iconGap = 9;
     const iconX = brandX - iconGap - iconBox;
-    const iconY = bottomRuleY + 19;
+    const iconY = bottomRuleY + 16;
 
     if (isDark) {
       ctx.drawImage(wrappaIcon, iconX, iconY, iconBox, iconBox);
@@ -320,9 +320,46 @@ export async function renderSlideToDataUrl(
       ctx.globalCompositeOperation = 'source-over';
     }
   }
+
+  // Subtle wrappa.site domain directly beneath the logo mark (JetBrains Mono, muted opacity)
+  ctx.globalAlpha = isAccent ? 0.65 : 0.72;
+  ctx.font = '500 17px "JetBrains Mono", monospace';
+  const siteMark = 'wrappa.site';
+  const siteW = ctx.measureText(siteMark).width;
+  ctx.fillStyle = isDark ? '#A3A3A3' : isAccent ? '#0A0A0A' : '#525252';
+  ctx.fillText(siteMark, width - pad - siteW, brandY + 28);
   ctx.restore();
 
   return canvas.toDataURL('image/png');
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, b64] = dataUrl.split(',');
+  const mimeMatch = /data:([^;]+);base64/.exec(header ?? '');
+  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+  const binary = atob(b64 ?? '');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+/**
+ * Render all slides in memory as crisp 1080x1350 PNG File objects (ideal for Web Share API).
+ */
+export async function renderSlidesToPngFiles(
+  slides: QuietWrappedSlide[],
+  scopeLabel: string,
+): Promise<File[]> {
+  const files: File[] = [];
+  for (let i = 0; i < slides.length; i++) {
+    const dataUrl = await renderSlideToDataUrl(slides[i], scopeLabel);
+    const blob = dataUrlToBlob(dataUrl);
+    const numStr = String(i + 1).padStart(2, '0');
+    files.push(new File([blob], `wrappa-slide-${numStr}.png`, { type: 'image/png' }));
+  }
+  return files;
 }
 
 export async function downloadSlidePng(
@@ -344,14 +381,13 @@ export async function downloadSlidePng(
 }
 
 /**
- * Compile all slides into a 4:5 multi-page PDF story deck (`wrappa-story-deck.pdf`).
+ * Build a 4:5 multi-page PDF story deck Blob in memory (`wrappa-story-deck.pdf`).
  */
-export async function downloadCarouselPdf(
+export async function renderCarouselPdfBlob(
   slides: QuietWrappedSlide[],
   scopeLabel: string,
-): Promise<void> {
+): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
-  // 4:5 aspect ratio in points (1080x1350 scaled cleanly to 432x540 pt)
   const pageW = 432;
   const pageH = 540;
   const pdf = new jsPDF({
@@ -369,5 +405,23 @@ export async function downloadCarouselPdf(
     pdf.addImage(dataUrl, 'PNG', 0, 0, pageW, pageH, undefined, 'FAST');
   }
 
-  pdf.save('wrappa-story-deck.pdf');
+  return pdf.output('blob');
+}
+
+/**
+ * Compile all slides into a 4:5 multi-page PDF story deck (`wrappa-story-deck.pdf`) and download it.
+ */
+export async function downloadCarouselPdf(
+  slides: QuietWrappedSlide[],
+  scopeLabel: string,
+): Promise<void> {
+  const blob = await renderCarouselPdfBlob(slides, scopeLabel);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = 'wrappa-story-deck.pdf';
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }

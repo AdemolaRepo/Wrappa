@@ -19,7 +19,10 @@ import {
   RefreshCw,
   RotateCcw,
   Rows3,
+  Share2,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type {
   OutputFormat,
@@ -32,6 +35,7 @@ import { downloadCarouselPdf, downloadSlidePng } from '../lib/slideExporter';
 import { formatImageCaption, readRasterFileAsDataUrl } from '../lib/slideMedia';
 import { useLanguage } from '../contexts/LanguageContext';
 import { FeedbackModal } from './FeedbackModal';
+import { ShareWrapModal } from './ShareWrapModal';
 import { SlideCard } from './SlideCard';
 
 const FEEDBACK_STORAGE_KEY = 'wrappa_feedback_seen_v1';
@@ -124,16 +128,30 @@ export function StudioStage({
   const [exportingOne, setExportingOne] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [isPlayingStoryboard, setIsPlayingStoryboard] = useState(true);
+  const [isPlayingRecap, setIsPlayingRecap] = useState(false);
+  const [isRecapMuted, setIsRecapMuted] = useState(true);
+  const [shareOpen, setShareOpen] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
 
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const autoTimerRef = useRef<number | null>(null);
   const exportTriggeredRef = useRef(false);
+  const shareOpenRef = useRef(false);
   const studioImageInputRef = useRef<HTMLInputElement | null>(null);
+  const ambientAudioRef = useRef<{
+    ctx: AudioContext;
+    oscA: OscillatorNode;
+    oscB: OscillatorNode;
+    gain: GainNode;
+  } | null>(null);
 
   const slides = recap.slides;
   const safeIndex = Math.min(activeIndex, Math.max(slides.length - 1, 0));
   const currentSlide = slides[safeIndex];
+
+  useEffect(() => {
+    shareOpenRef.current = shareOpen;
+  }, [shareOpen]);
 
   const cancelAutoFeedbackTimer = useCallback(() => {
     if (autoTimerRef.current !== null) {
@@ -153,7 +171,7 @@ export function StudioStage({
 
     autoTimerRef.current = window.setTimeout(() => {
       autoTimerRef.current = null;
-      if (!hasSeenFeedbackForWrap(wrapSessionId)) {
+      if (!hasSeenFeedbackForWrap(wrapSessionId) && !shareOpenRef.current) {
         setFeedbackOpen(true);
       }
     }, 4000);
@@ -174,6 +192,101 @@ export function StudioStage({
     }, 2600);
     return () => window.clearInterval(id);
   }, [outputFormat, isPlayingStoryboard, slides.length]);
+
+  // Pause Slides Recap preview automatically if user switches away from Slides view
+  useEffect(() => {
+    if (outputFormat !== 'slides' && isPlayingRecap) {
+      setIsPlayingRecap(false);
+    }
+  }, [outputFormat, isPlayingRecap]);
+
+  // Auto-advance Slides Deck when PLAY RECAP is active
+  useEffect(() => {
+    if (
+      outputFormat !== 'slides' ||
+      !isPlayingRecap ||
+      shareOpen ||
+      feedbackOpen ||
+      slides.length <= 1
+    ) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, [outputFormat, isPlayingRecap, shareOpen, feedbackOpen, slides.length]);
+
+  // Optional muted-by-default ambient synth drone while PLAY RECAP is active and unmuted
+  useEffect(() => {
+    const stopAmbient = () => {
+      const current = ambientAudioRef.current;
+      ambientAudioRef.current = null;
+      if (!current) return;
+      try {
+        current.gain.gain.setTargetAtTime(0.0001, current.ctx.currentTime, 0.08);
+        window.setTimeout(() => {
+          try {
+            current.oscA.stop();
+            current.oscB.stop();
+            void current.ctx.close();
+          } catch {
+            // Ignore cleanup errors on already-closed contexts
+          }
+        }, 160);
+      } catch {
+        // Ignore Web Audio teardown issues cleanly
+      }
+    };
+
+    const shouldPlayAudio =
+      outputFormat === 'slides' && isPlayingRecap && !isRecapMuted && !shareOpen && !feedbackOpen;
+
+    if (!shouldPlayAudio) {
+      stopAmbient();
+      return;
+    }
+
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const ctx = new AudioCtx();
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.025, ctx.currentTime + 0.45);
+
+      const oscA = ctx.createOscillator();
+      oscA.type = 'sine';
+      oscA.frequency.value = 110;
+
+      const oscB = ctx.createOscillator();
+      oscB.type = 'triangle';
+      oscB.frequency.value = 164.81;
+
+      oscA.connect(filter);
+      oscB.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscA.start();
+      oscB.start();
+      ambientAudioRef.current = { ctx, oscA, oscB, gain };
+    } catch {
+      // Gracefully skip audio if browser blocks autoplay
+    }
+
+    return () => {
+      stopAmbient();
+    };
+  }, [outputFormat, isPlayingRecap, isRecapMuted, shareOpen, feedbackOpen]);
 
   function triggerFeedbackAfterFirstExport() {
     if (exportTriggeredRef.current || hasSeenFeedbackForWrap(wrapSessionId)) {
@@ -201,22 +314,31 @@ export function StudioStage({
 
   function handleOpenFeedbackManual() {
     cancelAutoFeedbackTimer();
+    setIsPlayingRecap(false);
     setFeedbackOpen(true);
   }
 
+  function handleOpenShareModal() {
+    cancelAutoFeedbackTimer();
+    setIsPlayingRecap(false);
+    setShareOpen(true);
+  }
+
   function goToSlide(nextIdx: number) {
+    setIsPlayingRecap(false);
     setDirection(nextIdx >= safeIndex ? 1 : -1);
     setActiveIndex(nextIdx);
   }
 
   function stepSlide(delta: number) {
+    setIsPlayingRecap(false);
     setDirection(delta >= 0 ? 1 : -1);
     setActiveIndex((prev) => (prev + delta + slides.length) % slides.length);
   }
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (feedbackOpen) return;
+      if (feedbackOpen || shareOpen) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -228,17 +350,19 @@ export function StudioStage({
       }
       if (e.key === 'ArrowRight') {
         e.preventDefault();
+        setIsPlayingRecap(false);
         setDirection(1);
         setActiveIndex((prev) => (prev + 1) % slides.length);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
+        setIsPlayingRecap(false);
         setDirection(-1);
         setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [slides.length, feedbackOpen]);
+  }, [slides.length, feedbackOpen, shareOpen]);
 
   async function copyTextToClipboard(text: string, which: 'post' | 'slide') {
     try {
@@ -429,6 +553,15 @@ export function StudioStage({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onClick={handleOpenShareModal}
+            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-2.5 font-mono-label text-[11px] font-bold text-[#0A0A0A] hover:bg-[#C6F000] dark:border-[#D4FF00] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
+          >
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>SHARE WRAP →</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onNewRecap}
             className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#F7F7F5] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#1C1C1C] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
@@ -450,7 +583,7 @@ export function StudioStage({
             type="button"
             onClick={() => void handleDownloadPdf()}
             disabled={exportingPdf}
-            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#D4FF00] px-4 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#C6F000] dark:border-[#D4FF00] disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
+            className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3.5 py-2.5 font-mono-label text-[11px] font-medium text-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#141414] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:bg-[#D4FF00] dark:hover:text-[#0A0A0A] disabled:opacity-60 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{exportingPdf ? t.studio.buildingPdf : t.studio.exportPdf}</span>
@@ -627,15 +760,104 @@ export function StudioStage({
           {/* Left: Story Deck Stage */}
           <div className="lg:col-span-6">
             <div className="mx-auto max-w-[460px]">
+              {/* Subtle Lightweight Slide Animation Preview Bar (PLAY RECAP + Muted-by-Default Sound Toggle) */}
+              <div className="mb-3 flex items-center justify-between gap-2 border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2 dark:border-[#262626] dark:bg-[#141414]">
+                <button
+                  type="button"
+                  aria-pressed={isPlayingRecap}
+                  onClick={() => {
+                    cancelAutoFeedbackTimer();
+                    setIsPlayingRecap((prev) => !prev);
+                  }}
+                  className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono-label text-[10.5px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
+                    isPlayingRecap
+                      ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#D4FF00] dark:border-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]'
+                      : 'border-[#0A0A0A] bg-[#F7F7F5] text-[#0A0A0A] hover:bg-[#D4FF00] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:text-[#D4FF00]'
+                  }`}
+                >
+                  {isPlayingRecap ? (
+                    <>
+                      <Pause className="h-3 w-3" aria-hidden="true" />
+                      <span>PAUSE RECAP</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3 w-3" aria-hidden="true" />
+                      <span>PLAY RECAP</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <span
+                    className="font-mono-label text-[10px] text-[#525252] dark:text-[#A3A3A3] tabular-nums"
+                    data-testid="recap-slide-counter"
+                  >
+                    {String(safeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={!isRecapMuted}
+                    aria-label={isRecapMuted ? 'Unmute ambient recap sound' : 'Mute ambient recap sound'}
+                    onClick={() => setIsRecapMuted((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 border px-2 py-1.5 font-mono-label text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00] ${
+                      !isRecapMuted
+                        ? 'border-[#0A0A0A] bg-[#D4FF00] text-[#0A0A0A] dark:border-[#D4FF00]'
+                        : 'border-[#E5E5E5] bg-[#FFFFFF] text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#A3A3A3] dark:hover:border-[#D4FF00] dark:hover:text-[#F7F7F5]'
+                    }`}
+                  >
+                    {isRecapMuted ? (
+                      <>
+                        <VolumeX className="h-3 w-3" aria-hidden="true" />
+                        <span>MUTED</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3 w-3" aria-hidden="true" />
+                        <span>SOUND ON</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
               <div className="relative overflow-hidden shadow-[6px_6px_0px_#0A0A0A] dark:shadow-[6px_6px_0px_#262626]">
+                {isPlayingRecap && (
+                  <div
+                    className="pointer-events-none absolute top-0 left-0 right-0 z-20 h-[3px] bg-[#0A0A0A]/25"
+                    aria-hidden="true"
+                  >
+                    <motion.div
+                      key={`recap-progress-${safeIndex}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 2.8, ease: 'linear' }}
+                      style={{ transformOrigin: 'left center' }}
+                      className="h-full w-full bg-[#D4FF00]"
+                    />
+                  </div>
+                )}
+
                 <AnimatePresence mode="wait" initial={false}>
                   {currentSlide && (
                     <motion.div
                       key={currentSlide.id}
-                      initial={{ opacity: 0, x: direction * 24 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: direction * -24 }}
-                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      initial={
+                        isPlayingRecap
+                          ? { opacity: 0, y: 18, scale: 0.985 }
+                          : { opacity: 0, x: direction * 24 }
+                      }
+                      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                      exit={
+                        isPlayingRecap
+                          ? { opacity: 0, y: -14, scale: 1.01 }
+                          : { opacity: 0, x: direction * -24 }
+                      }
+                      transition={
+                        isPlayingRecap
+                          ? { duration: 0.36, ease: [0.16, 1, 0.3, 1] }
+                          : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
+                      }
                     >
                       <SlideCard
                         slide={currentSlide}
@@ -758,7 +980,10 @@ export function StudioStage({
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'edit'}
-                onClick={() => setActiveTab('edit')}
+                onClick={() => {
+                  setIsPlayingRecap(false);
+                  setActiveTab('edit');
+                }}
                 className={`border-l border-[#0A0A0A] dark:border-[#262626] px-5 py-4 font-mono-label text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'edit'
                     ? 'bg-[#0A0A0A] text-[#D4FF00] dark:bg-[#D4FF00] dark:text-[#0A0A0A]'
@@ -1442,6 +1667,18 @@ export function StudioStage({
           <span>{t.studio.giveFeedback}</span>
         </button>
       </footer>
+
+      {/* Unified Share Wrap Modal */}
+      <ShareWrapModal
+        open={shareOpen}
+        archetypeTitle={recap.profile.archetype_title}
+        scopeLabel={recap.profile.scope_label}
+        slides={slides}
+        caption={recap.standout_post}
+        onUpdateCaption={onUpdateStandoutPost}
+        onClose={() => setShareOpen(false)}
+        onShared={triggerFeedbackAfterFirstExport}
+      />
 
       {/* Optional Post-Wrap Feedback Modal */}
       <FeedbackModal

@@ -199,12 +199,31 @@ export function SlideCard({
         >
           {slide.footer_note || 'WRAPPA ARCHIVE'}
         </span>
-        <WrappaLogo
-          surface={isDark ? 'dark' : isAccent ? 'accent' : 'light'}
-          size="xs"
-          subtle
-          className={isStage ? '' : 'scale-90 origin-right'}
-        />
+        <div
+          className={`inline-flex shrink-0 flex-col items-end ${
+            isStage ? 'gap-0.5' : 'gap-0 scale-90 origin-right'
+          }`}
+        >
+          <WrappaLogo
+            surface={isDark ? 'dark' : isAccent ? 'accent' : 'light'}
+            size="xs"
+            subtle
+          />
+          <span
+            data-wrappa-watermark="site"
+            className={`font-mono leading-none tracking-[-0.02em] lowercase ${
+              isStage ? 'text-[10px]' : 'text-[8.5px]'
+            } ${
+              isDark
+                ? 'text-[#A3A3A3]/75'
+                : isAccent
+                  ? 'text-[#0A0A0A]/65'
+                  : 'text-[#525252]/75'
+            }`}
+          >
+            wrappa.site
+          </span>
+        </div>
       </div>
     </div>
   );

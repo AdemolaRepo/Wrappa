@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import synthesizeHandler from './api/synthesize';
 import feedbackHandler from './api/feedback';
+import shareLinkedInHandler from './api/share/linkedin';
+import canvaExportHandler from './api/canva/export';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,6 +29,14 @@ async function startServer() {
 
   app.all('/api/feedback', (req, res) => {
     void feedbackHandler(req, res);
+  });
+
+  app.all('/api/share/linkedin', (req, res) => {
+    void shareLinkedInHandler(req, res);
+  });
+
+  app.all('/api/canva/export', (req, res) => {
+    void canvaExportHandler(req, res);
   });
 
   if (!IS_PROD) {
