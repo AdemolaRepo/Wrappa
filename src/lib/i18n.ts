@@ -69,6 +69,11 @@ export interface TranslationDictionary {
     addMoreFiles: string;
     parsing: string;
     maxReached: string;
+    uploadFolder: string;
+    unzippingFiles: string;
+    scanningFolderFiles: string;
+    filesProgressSuffix: string;
+    noSupportedArchiveFiles: string;
     uploadNote: string;
     parsedInMemory: string;
     estTokensPrefix: string;
@@ -318,12 +323,18 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
       workbenchHeadline: 'Drop any mix of your work.',
       artifactsReady: 'ARTIFACTS READY',
       step01Title: '01. UPLOAD JOURNEY ARTIFACTS',
-      step01Hint: 'MIX ANY COMBINATION (UP TO 6)',
+      step01Hint: 'FILES, .ZIP ARCHIVES, OR FOLDERS (UP TO 6)',
       addedSuffix: 'ADDED',
       dropOrUpload: 'DROP OR UPLOAD',
       addMoreFiles: 'ADD MORE FILES',
       parsing: 'PARSING...',
       maxReached: 'MAX 6 REACHED',
+      uploadFolder: 'UPLOAD FOLDER',
+      unzippingFiles: 'Unzipping',
+      scanningFolderFiles: 'Scanning',
+      filesProgressSuffix: 'files...',
+      noSupportedArchiveFiles:
+        'No supported docs, chats, or images (.md, .txt, .json, .csv, .html, .pdf, .docx, .png, .jpg, .webp) were found after filtering system folders.',
       uploadNote: 'UPLOAD NOTE:',
       parsedInMemory: 'PARSED IN BROWSER MEMORY',
       estTokensPrefix: 'EST. ~',
@@ -653,12 +664,18 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
       workbenchHeadline: "Dépose n'importe quel mix de ton travail.",
       artifactsReady: 'ARTEFACTS PRÊTS',
       step01Title: '01. IMPORTER TES ARTEFACTS',
-      step01Hint: "COMBINE LIBREMENT (JUSQU'À 6)",
+      step01Hint: "FICHIERS, ARCHIVES .ZIP OU DOSSIERS (JUSQU'À 6)",
       addedSuffix: 'AJOUTÉ(S)',
       dropOrUpload: 'DÉPOSER / IMPORTER',
       addMoreFiles: 'AJOUTER DES FICHIERS',
       parsing: 'ANALYSE...',
       maxReached: 'MAX 6 ATTEINT',
+      uploadFolder: 'IMPORTER DOSSIER',
+      unzippingFiles: 'Décompression de',
+      scanningFolderFiles: 'Analyse de',
+      filesProgressSuffix: 'fichiers...',
+      noSupportedArchiveFiles:
+        'Aucun fichier pris en charge (.md, .txt, .json, .csv, .html, .pdf, .docx, .png, .jpg, .webp) trouvé après filtrage des dossiers système.',
       uploadNote: 'NOTE IMPORT :',
       parsedInMemory: 'ANALYSÉ EN MÉMOIRE LOCALE',
       estTokensPrefix: 'EST. ~',
@@ -988,12 +1005,18 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
       workbenchHeadline: 'Suelta cualquier mezcla de tu trabajo.',
       artifactsReady: 'ARTEFACTOS LISTOS',
       step01Title: '01. SUBE TUS ARTEFACTOS',
-      step01Hint: 'COMBINA LIBREMENTE (HASTA 6)',
+      step01Hint: 'ARCHIVOS, .ZIP O CARPETAS (HASTA 6)',
       addedSuffix: 'AÑADIDO(S)',
       dropOrUpload: 'SOLTAR / SUBIR',
       addMoreFiles: 'AÑADIR MÁS ARCHIVOS',
       parsing: 'ANALIZANDO...',
       maxReached: 'MÁXIMO 6',
+      uploadFolder: 'SUBIR CARPETA',
+      unzippingFiles: 'Descomprimiendo',
+      scanningFolderFiles: 'Escaneando',
+      filesProgressSuffix: 'archivos...',
+      noSupportedArchiveFiles:
+        'No se encontraron archivos compatibles (.md, .txt, .json, .csv, .html, .pdf, .docx, .png, .jpg, .webp) tras filtrar carpetas del sistema.',
       uploadNote: 'NOTA DE SUBIDA:',
       parsedInMemory: 'ANALIZADO EN MEMORIA LOCAL',
       estTokensPrefix: 'EST. ~',

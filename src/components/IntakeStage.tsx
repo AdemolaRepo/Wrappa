@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Check,
   FileText,
   Film,
+  FolderOpen,
   Image as ImageIcon,
   LayoutGrid,
+  Loader2,
   MessageSquare,
   Presentation,
   Rows3,
@@ -29,6 +31,12 @@ import {
   parseMediaArtifact,
   validateContextUrl,
 } from '../lib/parsers';
+import {
+  extractZipArchive,
+  isZipFile,
+  processFolderFiles,
+  type ArchiveProgressInfo,
+} from '../lib/archiveIntake';
 import { readRasterFileAsDataUrl } from '../lib/slideMedia';
 import { useLanguage } from '../contexts/LanguageContext';
 import { HeroPreviewDeck } from './HeroPreviewDeck';
@@ -52,24 +60,27 @@ const SOURCE_CATEGORIES: CategorySpec[] = [
   {
     id: 'ai_chats',
     name: 'Chats & Threads',
-    accept: '.json,.md,.txt,.html,.htm,application/json,text/markdown,text/plain,text/html',
-    formatsLabel: 'JSON · TXT · MD',
+    accept:
+      '.json,.md,.txt,.html,.htm,.zip,application/json,text/markdown,text/plain,text/html,application/zip,application/x-zip-compressed',
+    formatsLabel: 'JSON · TXT · ZIP',
     hint: 'Drop ChatGPT, Claude, Gemini, WhatsApp (.txt), or Slack exports.',
     Icon: MessageSquare,
   },
   {
     id: 'docs_notes',
     name: 'Docs & Notes',
-    accept: '.md,.markdown,.txt,.pdf,.docx,.html,.htm,.csv',
-    formatsLabel: 'MD · PDF · DOCX',
+    accept:
+      '.md,.markdown,.txt,.pdf,.docx,.html,.htm,.csv,.zip,application/zip,application/x-zip-compressed',
+    formatsLabel: 'MD · PDF · ZIP',
     hint: 'PRDs, sprint notes, thesis drafts, Notion or Obsidian exports.',
     Icon: FileText,
   },
   {
     id: 'design_media',
     name: 'Design & Media',
-    accept: '.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.fig,.md,.txt',
-    formatsLabel: 'PNG · JPG · MP4',
+    accept:
+      '.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.fig,.md,.txt,.zip,application/zip,application/x-zip-compressed',
+    formatsLabel: 'PNG · JPG · ZIP',
     hint: 'Screenshots, Figma export notes, or screen recordings (local metadata).',
     Icon: ImageIcon,
   },
@@ -217,7 +228,9 @@ export function IntakeStage({
 }: IntakeStageProps) {
   const { t } = useLanguage();
   const [parseError, setParseError] = useState<string | null>(null);
+  const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
   const [parsingCategory, setParsingCategory] = useState<ArtifactCategory | null>(null);
+  const [archiveProgress, setArchiveProgress] = useState<ArchiveProgressInfo | null>(null);
   const [dragOverCategory, setDragOverCategory] = useState<ArtifactCategory | null>(null);
   const [recentDroppedCategory, setRecentDroppedCategory] = useState<ArtifactCategory | null>(null);
   const [activeAudience, setActiveAudience] = useState<AudiencePresetId | null>(null);
@@ -228,10 +241,20 @@ export function IntakeStage({
     docs_notes: null,
     design_media: null,
   });
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const el = folderInputRef.current;
+    if (el) {
+      el.setAttribute('webkitdirectory', '');
+      el.setAttribute('directory', '');
+    }
+  }, []);
 
   const artifactCount = uploadedFiles.length;
   const contextCheck = validateContextUrl(contextUrl);
   const projectMissing = scope === 'project' && projectQuery.trim().length === 0;
+  const isBusyParsing = Boolean(parsingCategory || archiveProgress);
 
   const liveSummary =
     uploadedFiles.length > 0
@@ -247,7 +270,7 @@ export function IntakeStage({
   const canGenerate =
     artifactCount >= 1 &&
     artifactCount <= MAX_ARTIFACTS &&
-    !parsingCategory &&
+    !isBusyParsing &&
     contextCheck.valid &&
     !projectMissing;
 
@@ -279,8 +302,9 @@ export function IntakeStage({
     scrollToIntake();
   }
 
-  async function handleFilesForCategory(category: ArtifactCategory, fileList: FileList | File[]) {
+  async function handleFolderSelection(fileList: FileList | File[]) {
     setParseError(null);
+    setArchiveNotice(null);
     const files = Array.from(fileList);
     if (files.length === 0) return;
 
@@ -290,13 +314,89 @@ export function IntakeStage({
       return;
     }
 
-    const toProcess = files.slice(0, remainingSlots);
+    setArchiveProgress({
+      phase: 'folder',
+      current: 0,
+      total: files.length,
+      fileName: files[0]?.name ?? 'folder',
+    });
+
+    try {
+      const result = await processFolderFiles(files, {
+        maxArtifactSlots: remainingSlots,
+        onProgress: (info) => setArchiveProgress(info),
+      });
+
+      if (result.artifacts.length === 0) {
+        setParseError(t.intake.noSupportedArchiveFiles);
+        return;
+      }
+
+      for (const artifact of result.artifacts) {
+        onAddArtifactFile(artifact);
+      }
+
+      if (result.notice) {
+        setArchiveNotice(result.notice);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to read this folder.';
+      setParseError(msg);
+    } finally {
+      setArchiveProgress(null);
+      if (folderInputRef.current) folderInputRef.current.value = '';
+    }
+  }
+
+  async function handleFilesForCategory(category: ArtifactCategory, fileList: FileList | File[]) {
+    setParseError(null);
+    setArchiveNotice(null);
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    let remainingSlots = MAX_ARTIFACTS - uploadedFiles.length;
+    if (remainingSlots <= 0) {
+      setParseError(`You can combine up to ${MAX_ARTIFACTS} artifacts per wrap. Remove an item first.`);
+      return;
+    }
+
     setParsingCategory(category);
 
     try {
-      for (const file of toProcess) {
+      for (const file of files) {
+        if (remainingSlots <= 0) break;
+
         if (file.size > MAX_FILE_SIZE_BYTES) {
           setParseError(`"${file.name}" exceeds the 120 MB browser memory limit.`);
+          continue;
+        }
+
+        // Handle .zip archives dropped or picked inside any category card
+        if (isZipFile(file)) {
+          setArchiveProgress({
+            phase: 'unzip',
+            current: 0,
+            total: 1,
+            fileName: file.name,
+          });
+          const result = await extractZipArchive(file, file.name, {
+            maxArtifactSlots: remainingSlots,
+            onProgress: (info) => setArchiveProgress(info),
+          });
+          setArchiveProgress(null);
+
+          if (result.artifacts.length === 0) {
+            setParseError(t.intake.noSupportedArchiveFiles);
+            continue;
+          }
+
+          for (const artifact of result.artifacts) {
+            onAddArtifactFile(artifact);
+            remainingSlots--;
+          }
+          if (result.notice) {
+            setArchiveNotice(result.notice);
+          }
           continue;
         }
 
@@ -322,6 +422,7 @@ export function IntakeStage({
             meaningfulThreadCount: meaningful.length,
             threads,
           });
+          remainingSlots--;
         } else if (category === 'docs_notes') {
           const lower = file.name.toLowerCase();
           const readableText = /\.(md|markdown|txt|csv|html|htm)$/i.test(lower)
@@ -342,6 +443,7 @@ export function IntakeStage({
             meaningfulThreadCount: threads.length,
             threads,
           });
+          remainingSlots--;
         } else {
           const mediaMeta = await inspectMediaFile(file);
           const lower = file.name.toLowerCase();
@@ -363,6 +465,7 @@ export function IntakeStage({
             threads,
             mediaMeta,
           });
+          remainingSlots--;
         }
       }
 
@@ -375,6 +478,7 @@ export function IntakeStage({
       setParseError(msg);
     } finally {
       setParsingCategory(null);
+      setArchiveProgress(null);
       const inputEl = fileInputRefs.current[category];
       if (inputEl) inputEl.value = '';
     }
@@ -508,18 +612,47 @@ export function IntakeStage({
               noValidate
               className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12"
             >
-              {/* Left Column: 3 Multi-Artifact Categories + Uploaded Ledger */}
+              {/* Left Column: 3 Multi-Artifact Categories + Folder Picker + Uploaded Ledger */}
               <div className="lg:col-span-7" aria-labelledby="sources-heading">
-                <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-[#E5E5E5] pb-3 dark:border-[#262626]">
-                  <h3
-                    id="sources-heading"
-                    className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]"
-                  >
-                    {t.intake.step01Title}
-                  </h3>
-                  <span className="font-mono-label text-[11px] text-[#525252] dark:text-[#A3A3A3]">
-                    {t.intake.step01Hint}
-                  </span>
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-3 dark:border-[#262626]">
+                  <div>
+                    <h3
+                      id="sources-heading"
+                      className="font-mono-label text-xs font-medium text-[#0A0A0A] dark:text-[#F7F7F5]"
+                    >
+                      {t.intake.step01Title}
+                    </h3>
+                    <p className="font-mono-label mt-1 text-[10.5px] text-[#525252] dark:text-[#A3A3A3]">
+                      {t.intake.step01Hint}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center">
+                    <input
+                      ref={folderInputRef}
+                      id="upload-project-folder"
+                      type="file"
+                      multiple
+                      disabled={artifactCount >= MAX_ARTIFACTS || isBusyParsing}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      onChange={(e) => {
+                        if (e.target.files?.length) {
+                          void handleFolderSelection(e.target.files);
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                    <button
+                      type="button"
+                      disabled={artifactCount >= MAX_ARTIFACTS || isBusyParsing}
+                      onClick={() => folderInputRef.current?.click()}
+                      className="btn-tactile inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#F7F7F5] px-3 py-2 font-mono-label text-[10.5px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#D4FF00] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#F7F7F5] dark:hover:border-[#D4FF00] dark:hover:text-[#D4FF00] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A] dark:focus-visible:outline-[#D4FF00]"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{t.intake.uploadFolder}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -656,6 +789,36 @@ export function IntakeStage({
                     );
                   })}
                 </div>
+
+                {archiveProgress && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mt-4 flex items-center justify-between gap-3 border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-3 font-mono-label text-[11px] text-[#D4FF00] dark:border-[#D4FF00]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                      <span className="truncate">
+                        {archiveProgress.phase === 'unzip'
+                          ? t.intake.unzippingFiles
+                          : t.intake.scanningFolderFiles}{' '}
+                        {Math.max(1, archiveProgress.total)} {t.intake.filesProgressSuffix}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[10px] text-[#A3A3A3] truncate max-w-[160px]">
+                      {archiveProgress.fileName}
+                    </span>
+                  </div>
+                )}
+
+                {archiveNotice && !parseError && (
+                  <div
+                    role="status"
+                    className="mt-4 border border-[#E5E5E5] bg-[#F7F7F5] px-4 py-2.5 font-mono text-[11px] text-[#525252] dark:border-[#262626] dark:bg-[#0A0A0A] dark:text-[#A3A3A3]"
+                  >
+                    {archiveNotice}
+                  </div>
+                )}
 
                 {parseError && (
                   <div

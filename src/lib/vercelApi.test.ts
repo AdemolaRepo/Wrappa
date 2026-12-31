@@ -122,3 +122,37 @@ test('vercel.json rewrites non-API SPA routes to /index.html and GEMINI_API_KEY 
     );
   }
 });
+
+test('all /api/* Vercel serverless functions have zero ../src imports and zero extensionless relative imports', () => {
+  const apiRoot = path.resolve(process.cwd(), 'api');
+  const walkApi = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walkApi(full);
+      if (!full.endsWith('.ts') && !full.endsWith('.js')) return [];
+      return [full];
+    });
+
+  const apiFiles = walkApi(apiRoot);
+  assert.ok(apiFiles.length >= 2, 'Expected at least synthesize.ts and feedback.ts in /api');
+
+  const importRegex = /(?:from\s+['"]|import\s*\(\s*['"])(\.[^'"]+)['"]/g;
+  for (const file of apiFiles) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(
+      /from\s+['"]\.\.\/src\//.test(content),
+      false,
+      `${file} must not import from ../src/ (causes ERR_MODULE_NOT_FOUND on Vercel ESM)`,
+    );
+
+    let match: RegExpExecArray | null;
+    while ((match = importRegex.exec(content)) !== null) {
+      const specifier = match[1];
+      assert.ok(
+        /\.(m?js|json)$/.test(specifier),
+        `${file} has extensionless relative import "${specifier}" which fails in Node.js ESM on Vercel`,
+      );
+    }
+  }
+});
+

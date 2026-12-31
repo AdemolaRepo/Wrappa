@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { validateFeedbackRequest } from '../src/lib/synthesisSchema';
 
 export interface ServerlessRequest extends IncomingMessage {
   body?: unknown;
@@ -10,6 +9,49 @@ export interface ServerlessRequest extends IncomingMessage {
 export interface ServerlessResponse extends ServerResponse {
   status?: (code: number) => ServerlessResponse;
   json?: (payload: unknown) => void;
+}
+
+export interface FeedbackEntry {
+  rating: number;
+  comment: string;
+  scope: string;
+  timestamp: string;
+}
+
+export function validateFeedbackRequest(
+  body: unknown,
+): { ok: true; data: FeedbackEntry } | { ok: false; error: string } {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'Feedback payload must be a JSON object.' };
+  }
+
+  const raw = body as Record<string, unknown>;
+  const ratingNum = Number(raw.rating);
+  if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+    return { ok: false, error: 'Rating must be an integer between 1 and 5.' };
+  }
+
+  const comment = typeof raw.comment === 'string' ? raw.comment.trim().slice(0, 1000) : '';
+  const scope =
+    typeof raw.scope === 'string' && raw.scope.trim() ? raw.scope.trim().slice(0, 120) : 'UNKNOWN';
+
+  let timestamp = new Date().toISOString();
+  if (typeof raw.timestamp === 'string' && raw.timestamp.trim()) {
+    const parsed = new Date(raw.timestamp.trim());
+    if (!Number.isNaN(parsed.getTime())) {
+      timestamp = parsed.toISOString();
+    }
+  }
+
+  return {
+    ok: true,
+    data: {
+      rating: ratingNum,
+      comment,
+      scope,
+      timestamp,
+    },
+  };
 }
 
 const MAX_BODY_BYTES = 32 * 1024; // 32 KB hard cap for feedback payloads
@@ -94,12 +136,7 @@ async function parseJsonBody(
   });
 }
 
-function tryPersistLocalFeedback(entry: {
-  rating: number;
-  comment: string;
-  scope: string;
-  timestamp: string;
-}): void {
+function tryPersistLocalFeedback(entry: FeedbackEntry): void {
   // Vercel serverless functions run on a read-only deployment filesystem; only write local JSON outside Vercel
   if (process.env.VERCEL) return;
 
@@ -122,7 +159,8 @@ function tryPersistLocalFeedback(entry: {
     fs.writeFileSync(tmpFile, JSON.stringify(existing, null, 2) + '\n', 'utf8');
     fs.renameSync(tmpFile, feedbackFile);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unable to write local feedback log.';
+    const message =
+      error instanceof Error ? error.message : 'Unable to write local feedback log.';
     console.warn('[WRAPPA /api/feedback] local file skipped:', message);
   }
 }
